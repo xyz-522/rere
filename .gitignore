@@ -1,0 +1,8 @@
+
+# emacs files 
+*~
+\#*#
+.#*
+
+# test dir
+test/
