@@ -142,7 +142,7 @@ def get_option(args, opt:str):
 
 def parse_path(args):
     '''parse paths from the given args, respect -p -r -m and -i options'''
-    '''unexist path will be ignore and filter out'''
+    '''non-exist path and repetive path will be ignore and filter out'''
     import os.path as p
     import os
     
@@ -205,6 +205,24 @@ def parse_path(args):
                 merged_result.append(paths)
                             
     result = merged_result
+
+    # === filter out same file ===
+    # deduplicated_result = []
+    # all_paths = [path for path_list in result for path in path_list]
+    # paths_need_remove = []
+    # for i in range(len(all_paths)): # fill need remove path list 
+    #     first_found = True
+    #     for path in all_paths[i:]:
+    #         same_file = p.samefile(all_paths[i], path)
+    #         if same_file and first_found:
+    #             first_found = False
+    #         else:
+    #             paths_need_remove.append(path)
+
+    # for paths in result:
+    #     deduplicated_result.append([path for path in paths if path not in paths_need_remove])
+
+    # result = deduplicated_result
 
     # return (merged, paths)
     return result
@@ -287,15 +305,17 @@ def print_mode_info(mode:str, accept_opt:[str], args):
         print(opt + ': ' + str(val))
 
     print()
+
+def print_mode_end(mode:str):
+    print('=== END MODE {0} ==='.format(mode.upper()))
     
 def print_dry_run_info(args):
     if should_dry_run(args):
         print('///// DRY RUN /////')
 
 ############################################    
-
-def m_help(args):
-    print_dry_run_info(args)
+    
+def m_help(args, path_lists:[[str]]):
     print_mode_info('help', [], args)
     
     print('useage: rere <mode> [options]')
@@ -308,21 +328,21 @@ def m_help(args):
     print('Options:\n')
     for opt in get_option_list():
         print(opt + ': default is ' + '"' + get_option_default(opt) + '"\n' + get_option_desc(opt))
-        
-def m_title(args):
-    print_dry_run_info(args)
-    print_mode_info('help', ['-p', '-k', '-o', '-d'], args)
-    
-    parsed_paths = parse_path(args)
-    keep_ext = should_keep_ext(args)
-    dry_run = should_dry_run(args)
-    output = should_output(args)
 
-    import os.path as p
-    import os
+    print_mode_end('help')
+        
+def m_title(args, path_lists:[[str]]):
+    print_mode_info('title', ['-p', '-k', '-o', '-d'], args)
     
-    for paths in parsed_paths:
-        for path in paths:
+    import os.path as p
+
+    keep_ext = should_keep_ext(args)
+    print_to_screen = should_output(args)
+    
+    for i in range(len(path_lists)):
+        for j in range(len(path_lists[i])):
+            path = path_lists[i][j]
+            
             dirname = p.dirname(path)
             basename = p.basename(path)
             
@@ -334,31 +354,56 @@ def m_title(args):
 
             dest = p.join(dirname, new_name)
 
-            if not dry_run:
-                os.renames(path, dest)
-
-            if output:
+            path_lists[i][j] = dest
+            
+            if print_to_screen:
                 print(path, '->', dest)
+
+    print_mode_end('title')
       
 
 ##########################################
 
 def rere():
+    import copy
+    import os
+    import traceback
+    
     parsed_args = parse_args()
+
+    print_dry_run_info(parsed_args)
+    
     if not promopt_user_accept_recurse_warning(parsed_args):
         print('user exit.')
     elif 'mode' not in parsed_args or not parsed_args['mode']:
         print('no mode specified, exit.\nuse *rere help* to see mode and options.')
     else:
+        src_path_lists = parse_path(parsed_args)
+        dest_path_lists = copy.deepcopy(src_path_lists)
         for mode in parsed_args['mode']:
-            if mode == 'help': m_help(parsed_args)
-            elif mode == 'title': m_title(parsed_args)
+            if mode == 'help':
+                m_help(parsed_args, dest_path_lists)
+            elif mode == 'title':
+                m_title(parsed_args, dest_path_lists)
             else:
                 print('unknown mode: {0}, skipped.\nuse *rere help* to see mode and options.'.format(mode))
 
-    print('done.')
-        
-
+        if should_dry_run(parsed_args):
+            print('done.')
+        else:
+            print('not dry run, apply changes to real file system.')
+            print('applying...')
+            try: 
+                for src_paths, dest_paths in zip(src_path_lists, dest_path_lists):
+                    for src_path, dest_path in zip(src_paths, dest_paths):
+                        os.rename(src_path, dest_path)
+            except:
+                print('error while applying rename.\n')
+                traceback.print_exc()
+                return 
+            else:
+                print('apply completed.')
+                
 rere()
 
     

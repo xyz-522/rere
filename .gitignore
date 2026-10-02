@@ -6,3 +6,5 @@
 
 # test dir
 test/
+
+.env
