@@ -1,3 +1,78 @@
+from optiondef import optiondef, optiondef_container
+from modedef import modedef, modedef_container
+import modeimpl
+
+global_options = optiondef_container({
+    optiondef('-p', '',
+              '''
+              the path to modify.
+              any non-exist path will be ignored. 
+              can be specified multiple times, like
+              -p path/to/file.jpg -p path/to/dir
+              or
+              -p path/to/file.jpg path/to/dir
+              '''),
+    optiondef('-r', '2',
+              '''
+              can be 0, 1, or 2.
+              0: if path is a dir, only rename the dir itself, won't recurse into subpaths
+              1: if path is a dir, will recurse into child paths of this dir, but not into grandchild paths
+              2: if path is a dir, will recurse into all child paths of this dir
+              '''),
+    optiondef('-m', '0',
+              '''
+              merge differt path. can be 0 or 1.
+              0: do not merge different paths
+              1: merge differed paths
+
+              for example you have follow paths:
+              a/file1.ext 
+              a/file2.ext
+              b/file3.ext
+              b/file4.ext
+              b/file5.ext
+              and apply the digital rename to these paths,
+  
+              if paths is merged, you have:
+              a/0.ext
+              a/1.ext
+              b/2.ext
+              b/3.ext
+              b/4.ext
+  
+              else you have:
+              a/0.ext
+              a/1.ext
+              b/0.ext
+              b/1.ext
+              b/2.ext
+              '''),
+    optiondef('-i', r'(?!)',
+              '''
+              ignore pattern, regex.
+              ignore the paths that match the pattern
+              '''),
+    optiondef('-s', '0',
+              '''
+              sort method, can be 0 or 1.
+              0: sort ascending
+              1: sort descending
+              '''),
+    optiondef('-d', '1',
+              '''
+              can be 0 or 1.
+              0: apply the modifactions to real file system
+              1: dry-run, print result only, not do any real modifaction
+
+              note dry-run just skip the applying, so it still can be different result when run on real file system.
+              such as some error may occured during renaming, but the dry-run skip the step to modify real file, so may not trigger this error.
+              '''),
+})
+
+modes = modedef_container({
+    modeimpl.m_help(), 
+})
+
 option_list = [
     '-p', '-r', '-m', '-i', '-s', '-d', # global options 
     '-k', '-o', # GENERAL mode options
@@ -134,6 +209,9 @@ option_descriptions = {
     can be 0 or 1.
     0: apply the modifactions to real file system
     1: dry-run, print result only, not do any real modifaction
+
+    note dry-run just skip the applying, so it still can be different result when run on real file system.
+    such as some error may occured during renaming, but the dry-run skip the step to modify real file, so may not trigger this error.
     '''
 }
     

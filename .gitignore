@@ -8,3 +8,6 @@
 test/
 
 .env
+
+__pycache__
+.vscode
