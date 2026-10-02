@@ -1,6 +1,52 @@
-option_list = {'-p', '-r', '-m', '-i', '-k', '-o', '-d'}
+option_list = [
+    '-p', '-r', '-m', '-i', '-s', '-d', # global options 
+    '-k', '-o', # GENERAL mode options
+    '-dsn', '-di', '-dim', '-dic' # digital mode options 
+]
+
+option_namespace = {
+    '-p': 'GLOBAL',
+    '-r': 'GLOBAL',
+    '-m': 'GLOBAL',
+    '-i': 'GLOBAL',
+    '-s': 'GLOBAL',
+    '-d': 'GLOBAL',
+    '-k': '* MODE',
+    '-o': '* MODE',
+    '-dsn': 'DIGITAL MODE',
+    '-di': 'DIGITAL MODE',
+    '-dim': 'DIGITAL MODE',
+    '-dic': 'DIGITAL MODE',
+}
 
 option_descriptions = {
+    '-dic':
+    '''
+    the max match count to insert or replace.
+    negative number or invalid value means all of the matches.
+    ''', 
+    '-dim':
+    '''
+    can be 0, 1 or 2.
+    0: replace the match specified by -di.
+    1: insert BEFORE the match specified by -di.
+    2: insert AFTER the matxh specified by -di.
+    ''', 
+    '-di':
+    '''
+    a regx.
+    where the digital to insert or replace.
+    ''', 
+    '-dsn':
+    '''
+    start digital when auto increment. 
+    ''', 
+    '-s':
+    '''
+    sort method, can be 0 or 1.
+    0: sort ascending
+    1: sort descending
+    ''', 
     '-p':
     '''
     the path to modify.
@@ -75,9 +121,14 @@ option_defaults = {
     '-r':'2',
     '-m':'0', 
     '-i':r'(?!)',
+    '-d':'1',
     '-k':'1',
     '-o':'1',
-    '-d':'1'
+    '-s': '0',
+    '-dsn': '0', 
+    '-di': r'[\s\S]*', 
+    '-dim': '0', 
+    '-dic': '-1', 
 }
 
 mode_list = {'help', 'title'}
@@ -96,6 +147,12 @@ def get_option_list():
 def get_option_desc(opt:str)->str:
     if opt in option_descriptions:
         return option_descriptions[opt]
+    else:
+        return ''
+
+def get_option_namespace(opt:str)->str:
+    if opt in option_namespace:
+        return option_namespace[opt]
     else:
         return ''
     
@@ -141,7 +198,7 @@ def get_option(args, opt:str):
 #     return result
 
 def parse_path(args):
-    '''parse paths from the given args, respect -p -r -m and -i options'''
+    '''parse paths from the given args, respect -p -r -m -i and -s options'''
     '''non-exist path and repetive path will be ignore and filter out'''
     import os.path as p
     import os
@@ -225,6 +282,15 @@ def parse_path(args):
     # result = deduplicated_result
 
     # return (merged, paths)
+
+    # sort, handle -s here 
+    sort_method = get_option(args, '-s');
+    sort_method = sort_method[-1] if sort_method else '0'
+    reverse_sort = sort_method == '0'
+    for l in result:
+        l.sort(reverse=reverse_sort)
+
+        
     return result
 
 def should_dry_run(args):
@@ -297,12 +363,12 @@ def print_mode_info(mode:str, accept_opt:[str], args):
         else:
             ignored_args[opt] = val 
         
-    print('ACCEPTED ARGS: ')
+    print('MODE ARGS: ')
     for opt, val in accepted_args.items():
         print(opt + ': ' + str(val))
-    print('IGNORED ARGS: ')
-    for opt, val in ignored_args.items():
-        print(opt + ': ' + str(val))
+    # print('IGNORED ARGS: ')
+    # for opt, val in ignored_args.items():
+    #     print(opt + ': ' + str(val))
 
     print()
 
@@ -327,12 +393,12 @@ def m_help(args, path_lists:[[str]]):
     print()
     print('Options:\n')
     for opt in get_option_list():
-        print(opt + ': default is ' + '"' + get_option_default(opt) + '"\n' + get_option_desc(opt))
+        print(opt + ': ' + get_option_namespace(opt) + ', default is ' + '"' + get_option_default(opt) + '"\n' + get_option_desc(opt))
 
     print_mode_end('help')
         
 def m_title(args, path_lists:[[str]]):
-    print_mode_info('title', ['-p', '-k', '-o', '-d'], args)
+    print_mode_info('title', ['-k', '-o'], args)
     
     import os.path as p
 
@@ -361,7 +427,13 @@ def m_title(args, path_lists:[[str]]):
 
     print_mode_end('title')
       
+def m_digital(args, path_lists:[[str]]):
+    print_mode_info('digital', ['-k', '-o', '-dsn', 'di', 'dim', 'dic'], args)
 
+    
+    
+    print_mode_end('digital')
+    
 ##########################################
 
 def rere():
