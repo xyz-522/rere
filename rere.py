@@ -147,7 +147,7 @@ def parse_path(args):
         for path in get_option(args, '-p'):
             append_result(path)
 
-    if recursive in ('once', '1'):
+    elif recursive in ('once', '1'):
         for path in get_option(args, '-p'):
             if not p.isdir(path): # is a file
                 append_result(path)
@@ -155,7 +155,8 @@ def parse_path(args):
                 for sub in os.listdir(path):
                     append_result(p.join(p.dirname(path), sub))
 
-    if recursive in ('all', '2'):
+    # elif recursive in ('all', '2'):
+    else: 
         for path in get_option(args, '-p'):
             if not p.isdir(path): # is a file
                 append_result(path)
