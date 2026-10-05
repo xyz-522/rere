@@ -8,6 +8,7 @@ from mode_title import m_title
 from mode_digital import m_digital
 from mode_prefix import m_prefix
 from mode_suffix import m_suffix
+from mode_repairext import m_repairext
 from mode_md5 import m_md5
 
 # fill global options 
@@ -86,6 +87,7 @@ modes = mode_container([
     m_digital(), 
     m_prefix(),
     m_suffix(),
+    m_repairext(),
     m_md5(),
 ])
 
