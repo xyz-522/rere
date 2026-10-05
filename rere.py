@@ -6,6 +6,7 @@ from mode import *
 from mode_help import m_help
 from mode_title import m_title
 from mode_digital import m_digital
+from mode_md5 import m_md5
 
 # fill global options 
 global_options = option_container({
@@ -81,6 +82,7 @@ modes = mode_container([
     m_help_inst,
     m_title(), 
     m_digital(), 
+    m_md5(),
 ])
 
 m_help_inst.modes = weakref.proxy(modes)
