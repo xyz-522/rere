@@ -4,6 +4,7 @@ from option import *
 from mode import *
 
 from mode_help import m_help
+from mode_title import m_title
 
 # fill global options 
 global_options = option_container({
@@ -78,7 +79,8 @@ global_options = option_container({
 m_help_inst = m_help(global_options, mode_container([]))
 
 modes = mode_container([
-    m_help_inst, 
+    m_help_inst,
+    m_title(), 
 ])
 
 m_help_inst.modes = weakref.proxy(modes)
@@ -148,82 +150,6 @@ option_descriptions = {
     '''
     start digital when auto increment. 
     ''', 
-    '-s':
-    '''
-    sort method, can be 0 or 1.
-    0: sort ascending
-    1: sort descending
-    ''', 
-    '-p':
-    '''
-    the path to modify.
-    any non-exist path will be ignored. 
-    can be specified multiple times, like
-    -p path/to/file.jpg -p path/to/dir
-    or
-    -p path/to/file.jpg path/to/dir
-    ''',
-    '-r':
-    '''
-    can be 0, 1, or 2.
-    0: if path is a dir, only rename the dir itself, won't recurse into subpaths
-    1: if path is a dir, will recurse into child paths of this dir, but not into grandchild paths
-    2: if path is a dir, will recurse into all child paths of this dir
-    ''',
-    '-m':
-    '''
-    merge differt path. can be 0 or 1.
-    0: do not merge different paths
-    1: merge differed paths
-
-    for example you have follow paths:
-    a/file1.ext
-    a/file2.ext
-    b/file3.ext
-    b/file4.ext
-    b/file5.ext
-    and apply the digital rename to these paths,
-    
-    if paths is merged, you have:
-    a/0.ext
-    a/1.ext
-    b/2.ext
-    b/3.ext
-    b/4.ext
-
-    else you have:
-    a/0.ext
-    a/1.ext
-    b/0.ext
-    b/1.ext
-    b/2.ext
-    ''', 
-    '-i':
-    '''
-    ignore pattern, regex.
-    ignore the paths that match the pattern
-    ''',
-    '-k':
-    '''
-    can be 0 or 1.
-    0: not keep extension, will apply modifies also to extension
-    1: keep extension, not apply mosifies to extension
-    ''',
-    '-o':
-    '''
-    can be 0 or 1.
-    0: run silently
-    1: output logs
-    ''',
-    '-d':
-    '''
-    can be 0 or 1.
-    0: apply the modifactions to real file system
-    1: dry-run, print result only, not do any real modifaction
-
-    note dry-run just skip the applying, so it still can be different result when run on real file system.
-    such as some error may occured during renaming, but the dry-run skip the step to modify real file, so may not trigger this error.
-    '''
 }
     
 option_defaults = {
@@ -336,7 +262,7 @@ def parse_path(args):
     # === handle ignore pattern, -i handled here ===
     import re
     ignore_pattern = get_option(args, '-i')
-    ignore_pattern = ignore_pattern[-1] if ignore_pattern else get_option_default('-i')
+    ignore_pattern = ignore_pattern[-1] if ignore_pattern else global_options.get_default('-i')
 
     new_result = dict()
     for key in result.keys():
@@ -514,52 +440,6 @@ def print_end(args):
         
 
 ############################################    
-    
-# def m_help(args, path_lists:[[str]]):
-#     print_mode_info('help', [], args)
-    
-#     print('useage: rere <mode> [options]')
-#     print('if mode not accept an option, that option will be ignored')
-#     print()
-#     print('Modes:\n')
-#     for mode in get_mode_list():
-#         print(mode + ': ' + get_mode_desc(mode))
-#     print()
-#     print('Options:\n')
-#     for opt in get_option_list():
-#         print(opt + ': ' + get_option_namespace(opt) + ', default is ' + '"' + get_option_default(opt) + '"\n' + get_option_desc(opt))
-
-#     print_mode_end('help')
-        
-def m_title(args, path_lists:[[str]]):
-    print_mode_info('title', ['-k', '-o'], args)
-    
-    import os.path as p
-
-    keep_ext = should_keep_ext(args)
-    print_to_screen = should_output(args)
-    
-    for i in range(len(path_lists)):
-        for j in range(len(path_lists[i])):
-            path = path_lists[i][j]
-            
-            dirname = p.dirname(path)
-            basename = p.basename(path)
-            
-            if (keep_ext):
-                (name, ext) = p.splitext(basename)
-                new_name = name.title() + ext
-            else:
-                new_name = basename.title()
-
-            dest = p.join(dirname, new_name)
-
-            path_lists[i][j] = dest
-            
-            if print_to_screen:
-                print(path, '->', dest)
-
-    print_mode_end('title')
       
 def m_digital(args, path_lists:[[str]]):
     print_mode_info(
