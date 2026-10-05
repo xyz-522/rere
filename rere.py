@@ -5,6 +5,7 @@ from mode import *
 
 from mode_help import m_help
 from mode_title import m_title
+from mode_digital import m_digital
 
 # fill global options 
 global_options = option_container({
@@ -81,102 +82,10 @@ m_help_inst = m_help(global_options, mode_container([]))
 modes = mode_container([
     m_help_inst,
     m_title(), 
+    m_digital(), 
 ])
 
 m_help_inst.modes = weakref.proxy(modes)
-
-
-option_list = [
-    '-p', '-r', '-m', '-i', '-s', '-d', # global options 
-    '-k', '-o', # GENERAL mode options
-    '-dsn', '-dinc', '-dinc-ps', '-dinc-ms', '-dins', '-dins-p', '-dins-c' # digital mode options
-]
-
-option_namespace = {
-    '-p': 'GLOBAL',
-    '-r': 'GLOBAL',
-    '-m': 'GLOBAL',
-    '-i': 'GLOBAL',
-    '-s': 'GLOBAL',
-    '-d': 'GLOBAL',
-    '-k': '* MODE',
-    '-o': '* MODE',
-    '-dsn': 'DIGITAL MODE',
-    '-dinc': 'DIGITAL MODE',
-    '-dinc-ms': 'DIGITAL MODE',
-    '-dinc-ps': 'DIGITAL MODE',
-    '-dins': 'DIGITAL MODE',
-    '-dins-p': 'DIGITAL MODE',
-    '-dins-c': 'DIGITAL MODE',
-}
-
-option_descriptions = {
-    '-dinc-ps':
-    '''
-    increase step per path, used by -dinc modes 2 and 3.
-    ''',
-    '-dinc-ms':
-    '''
-    increase step per match, used by -dinc modes 1, 3 and 4.
-    ''',
-    '-dinc':
-    '''
-    can be 0, 1, 2, 3 or 4.
-    how the digital is increased.
-
-    0: use -dsn as both path and match digital.
-    1: use -dsn as path digital, then increase per match based on path digital.
-    2: increase the digital per path, and use the path digital as match digital.
-    3: increase the digital per path, then increase per match based on path digital.
-    4: ignore path digital, increase the digital per match over all paths.
-    ''',
-    '-dins-c':
-    '''
-    the max match count to insert or replace.
-    negative number or invalid value means all of the matches.
-    ''', 
-    '-dins-p':
-    '''
-    insert position, can be 0, 1 or 2.
-    0: replace the match specified by -dins.
-    1: insert BEFORE the match specified by -dins.
-    2: insert AFTER the match specified by -dins.
-    ''', 
-    '-dins':
-    '''
-    a regular expression matching the text to replace or insert around.
-    ''', 
-    '-dsn':
-    '''
-    start digital when auto increment. 
-    ''', 
-}
-    
-option_defaults = {
-    '-p':'',
-    '-r':'2',
-    '-m':'0', 
-    '-i':r'(?!)',
-    '-d':'1',
-    '-k':'1',
-    '-o':'1',
-    '-s': '0',
-    '-dsn': '0', 
-    '-dinc': '2',
-    '-dinc-ps': '1',
-    '-dinc-ms': '1',
-    '-dins': r'[\s\S]*',
-    '-dins-p': '0',
-    '-dins-c': '-1',
-}
-
-mode_list = {'help', 'title', 'digital'}
-
-mode_description = {
-    'help': 'show helps',
-    'title': 'title the file name',
-    'digital': 'add or replace digital sequence in file names',
-}
 
 ###############################################
 
@@ -382,42 +291,6 @@ def promopt_user_accept_apply(src_paths:[[str]], dest_paths:[[str]]):
     return user == 'YES'
 
 ##################################################
-
-def print_if(cond:bool, message:str):
-    if cond:
-        print(message)
-
-def print_if_arg(args, message:str):
-    if '-o' in args:
-        value = args['-o'][0] if args['-o'] else get_option_default('-o')
-        if value == '1':
-            print(message)
-            
-def print_mode_info(mode:str, accept_opt:[str], args):
-    print('=== MODE {0} ==='.format(mode.upper()))
-
-    accepted_args = {}
-    ignored_args = {}
-
-    for opt, val in args.items():
-        if opt == 'mode': # skip mode
-            continue
-        if opt in accept_opt:
-            accepted_args[opt] = val
-        else:
-            ignored_args[opt] = val 
-        
-    print('MODE ARGS: ')
-    for opt, val in accepted_args.items():
-        print(opt + ': ' + str(val))
-    # print('IGNORED ARGS: ')
-    # for opt, val in ignored_args.items():
-    #     print(opt + ': ' + str(val))
-
-    print()
-
-def print_mode_end(mode:str):
-    print('=== END MODE {0} ==='.format(mode.upper()))
     
 def print_dry_run_start(args):
     dry_run = should_dry_run(args)
@@ -437,102 +310,6 @@ def print_start(args):
 def print_end(args):
     print('done.\n')
     print_dry_run_end(args)
-        
-
-############################################    
-      
-def m_digital(args, path_lists:[[str]]):
-    print_mode_info(
-        'digital',
-        ['-k', '-o', '-dsn', '-dinc', '-dinc-ps', '-dinc-ms', '-dins', '-dins-p', '-dins-c'],
-        args,
-    )
-
-    import os.path as p
-    import re
-
-    def option_value(option, default):
-        values = get_option(args, option)
-        return values[-1] if values else get_option_default(option) or default
-
-    def int_option(option, default):
-        try:
-            return int(option_value(option, str(default)))
-        except (TypeError, ValueError):
-            return default
-
-    start_digital = int_option('-dsn', 0)
-    increment_mode = int_option('-dinc', 2)
-    if increment_mode not in (0, 1, 2, 3, 4):
-        increment_mode = 2
-    path_step = int_option('-dinc-ps', 1)
-    match_step = int_option('-dinc-ms', 1)
-    insert_position = int_option('-dins-p', 0)
-    if insert_position not in (0, 1, 2):
-        insert_position = 0
-    match_limit = int_option('-dins-c', -1)
-    keep_ext = should_keep_ext(args)
-    print_to_screen = should_output(args)
-
-    try:
-        pattern = re.compile(option_value('-dins', r'[\s\S]*'))
-    except re.error as error:
-        print('invalid -dins regular expression: {0}'.format(error))
-        print_mode_end('digital')
-        return
-
-    global_match_digital = start_digital
-    for paths in path_lists:
-        path_digital = start_digital
-        for index, path in enumerate(paths):
-            dirname = p.dirname(path)
-            basename = p.basename(path)
-            if keep_ext:
-                name, ext = p.splitext(basename)
-            else:
-                name, ext = basename, ''
-
-            if increment_mode in (0, 1):
-                match_digital = start_digital
-            elif increment_mode in (2, 3):
-                match_digital = path_digital
-            else:
-                match_digital = global_match_digital
-
-            match_count = 0
-
-            def replace_match(match):
-                nonlocal match_count, match_digital, global_match_digital
-                if match_limit >= 0 and match_count >= match_limit:
-                    return match.group(0)
-
-                digital = str(match_digital)
-                matched_text = match.group(0)
-                if insert_position == 0:
-                    replacement = digital
-                elif insert_position == 1:
-                    replacement = digital + matched_text
-                else:
-                    replacement = matched_text + digital
-
-                match_count += 1
-                if increment_mode in (1, 3):
-                    match_digital += match_step
-                elif increment_mode == 4:
-                    global_match_digital += match_step
-                return replacement
-
-            new_name = pattern.sub(replace_match, name)
-            dest = p.join(dirname, new_name + ext)
-            paths[index] = dest
-
-            if print_to_screen:
-                print(path, '->', dest)
-
-            if increment_mode in (2, 3):
-                path_digital += path_step
-
-    print_mode_end('digital')
     
 ##########################################
 

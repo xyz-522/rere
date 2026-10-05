@@ -43,7 +43,7 @@ class m_digital(mode):
                    '''
                    increase step per match.
                    '''), 
-            option('-ins', '1',
+            option('-ins', r'^[\s\S]*$',
                    '''
                    a regular expression matching the text to replace or insert around.
                    '''), 
