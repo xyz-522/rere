@@ -18,18 +18,17 @@ global_options = option_container({
               or
               -p path/to/file.jpg path/to/dir
               '''),
-    option('-r', '2',
+    option('-r', 'all',
               '''
-              can be 0, 1, or 2.
-              0: if path is a dir, only rename the dir itself, won't recurse into subpaths
-              1: if path is a dir, will recurse into child paths of this dir, but not into grandchild paths
-              2: if path is a dir, will recurse into all child paths of this dir
+              "n" or "0": if path is a dir, only rename the dir itself, won't recurse into subpaths
+              "once" or "1": if path is a dir, will recurse into child paths of this dir, but not into grandchild paths
+              "all" or "2": if path is a dir, will recurse into all child paths of this dir
               '''),
-    option('-m', '0',
+    option('-m', 'n',
               '''
-              merge differt path. can be 0 or 1.
-              0: do not merge different paths
-              1: merge differed paths
+              whether to merge different paths.
+              "n" or "0": do not merge different paths
+              "y" or "1": merge different paths
 
               for example you have follow paths:
               a/file1.ext 
@@ -58,17 +57,16 @@ global_options = option_container({
               ignore pattern, regex.
               ignore the paths that match the pattern
               '''),
-    option('-s', '0',
+    option('-s', 'asc',
               '''
-              sort method, can be 0 or 1.
-              0: sort ascending
-              1: sort descending
+              sort method.
+              "asc" or "0": sort ascending
+              "desc" or "1": sort descending
               '''),
-    option('-d', '1',
+    option('-d', 'y',
               '''
-              can be 0 or 1.
-              0: apply the modifactions to real file system
-              1: dry-run, print result only, not do any real modifaction
+              "n" or "0": apply the modifications to the real file system
+              "y" or "1": print the result only, do not make any real modifications
 
               note dry-run just skip the applying, so it still can be different result when run on real file system.
               such as some error may occured during renaming, but the dry-run skip the step to modify real file, so may not trigger this error.
@@ -132,6 +130,7 @@ def parse_path(args):
     # === append and filter results, -p and -r handled here ===
     recursive = get_option(args, '-r')
     recursive = recursive[-1] if recursive else global_options.get_default('-r')
+    recursive = recursive.lower()
 
     print_line_break = False
     def append_result(path:str):
@@ -144,11 +143,11 @@ def parse_path(args):
             print_line_break = True
             print('!!! path not exist, ignored: ' + path)
 
-    if recursive == '0':
+    if recursive in ('n', '0'):
         for path in get_option(args, '-p'):
             append_result(path)
 
-    if recursive == '1':
+    if recursive in ('once', '1'):
         for path in get_option(args, '-p'):
             if not p.isdir(path): # is a file
                 append_result(path)
@@ -156,7 +155,7 @@ def parse_path(args):
                 for sub in os.listdir(path):
                     append_result(p.join(p.dirname(path), sub))
 
-    if recursive == '2':
+    if recursive in ('all', '2'):
         for path in get_option(args, '-p'):
             if not p.isdir(path): # is a file
                 append_result(path)
@@ -192,8 +191,9 @@ def parse_path(args):
     # === handle merge, -m handled here ===
     merge = get_option(args, '-m')
     merge = merge[-1] if merge else global_options.get_default('-m')
+    merge = merge.lower()
 
-    merged = merge == '1'
+    merged = merge in ('y', '1')
     
     merged_result = []
     if merged:
@@ -231,7 +231,8 @@ def parse_path(args):
     # sort, handle -s here 
     sort_method = get_option(args, '-s');
     sort_method = sort_method[-1] if sort_method else '0'
-    reverse_sort = sort_method == '0'
+    sort_method = sort_method.lower()
+    reverse_sort = sort_method in ('desc', '1')
     for l in result:
         l.sort(reverse=reverse_sort)
 
@@ -241,7 +242,8 @@ def parse_path(args):
 def should_dry_run(args):
     opt = get_option(args, '-d')
     opt = opt[-1] if opt else global_options.get_default('-d')
-    return opt != '0'
+    opt = opt.lower()
+    return opt not in ('n', '0')
 
 def should_show_recurse_warning(args):
     import os
@@ -258,13 +260,14 @@ def should_show_recurse_warning(args):
 
     recursive = get_option(args, '-r')
     recursive = recursive[-1] if recursive else global_options.get_default('-r')
-    has_recurse_option = recursive != 0
+    recursive = recursive.lower()
+    has_recurse_option = recursive in ('once', '1', 'all', '2')
 
     return has_dir_in_path and has_recurse_option
 
 def promopt_user_accept_recurse_warning(args):
     if (should_show_recurse_warning(args)):
-        user = input('!!! You will process directory recursively, enter YES to continue, or any other to exit:')
+        user = input('!!! you will process directory recursively, enter YES to continue, or any other to exit:')
         if user == 'YES':
             return True
         else:
