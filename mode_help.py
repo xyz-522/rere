@@ -10,6 +10,7 @@ class m_help(mode):
 
     def run_mode_internal(self, paths:[[str]], args:{str:[str]}):
         print('useage: rere [GLOBAL OPTIONS] [MODE] [MODE OPTIONS]')
+        print('if path not exist, it will be ignored.')
         print('if mode not accept an option, that option will be ignored.')
         print()
 
@@ -24,20 +25,4 @@ class m_help(mode):
 
         print(self.modes)
 
-def test():
-    inst = m_help(
-        option_container([
-            option('-r', '', 'asdasd'), 
-            option('-t', '', 'asdasd'), 
-            option('-y', '', 'asdasd'), 
-            option('-u', '', 'asdasd'), 
-        ]),
-        mode_container([
-        ]))
-
-    t = mode_container([inst])
-    inst.modes = weakref.proxy(t)
-
-    inst.run_mode([[]], {})
-
-test()
+        return paths

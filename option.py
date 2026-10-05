@@ -5,7 +5,7 @@ class option():
         self.desc = desc
 
     def __str__(self):
-        return self.op + ': default value is "' + self.default + '"\n\n' + self.desc + '\n'
+        return self.op + ': default value is "' + self.default + '"\n' + self.desc
 
 class option_container():
     def __init__(self, options:[option]):

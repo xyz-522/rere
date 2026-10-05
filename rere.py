@@ -295,25 +295,22 @@ def parse_args()->({str:[str]}, [(str, {str:[str]})]):
         return (dict(), list())
 
     global_args = {'':[]}
-    list_of_mode_with_args = list()
+    list_of_mode_with_args = []
     
     current_args = global_args
     current_opt = ''
 
-    def handle_token(t:str):
-        if t.startswith('-'):
-            current_args[t] = current_args[t] if t in current_args else []
-            current_opt = t
-        elif t.startswith(':'):
+    for token in sys.argv[1:]:
+        if token.startswith('-'):
+            current_args[token] = current_args[token] if token in current_args else []
+            current_opt = token
+        elif token.startswith(':'):
             new_args = {'':[]}
-            list_of_mode_with_args.append((t, new_args))
+            list_of_mode_with_args.append((token, new_args))
             current_args = new_args
             current_opt = ''
         else:
-            current_args[current_opt].append(t)
-            
-    for token in sys.argv[1:]:
-        handle_token(t)
+            current_args[current_opt].append(token)
 
     return (global_args, list_of_mode_with_args)
 
@@ -337,11 +334,16 @@ def parse_path(args):
     recursive = get_option(args, '-r')
     recursive = recursive[-1] if recursive else get_option_default('-r')
 
+    print_line_break = False
     def append_result(path:str):
         if p.exists(path):
             dirname = p.dirname(path)
             result[dirname] = result[dirname] if dirname in result else []
             result[dirname].append(path)
+        else:
+            nonlocal print_line_break
+            print_line_break = True
+            print('!!! path not exist, ignored: ' + path)
 
     if recursive == '0':
         for path in get_option(args, '-p'):
@@ -363,14 +365,30 @@ def parse_path(args):
                 for dirpath, dirnames, filenames in os.walk(path):
                     for filename in filenames:
                         append_result(p.join(dirpath, filename))
-
+                        
+    if print_line_break:
+        print()
+                        
     # === handle ignore pattern, -i handled here ===
     import re
     ignore_pattern = get_option(args, '-i')
     ignore_pattern = ignore_pattern[-1] if ignore_pattern else get_option_default('-i')
-    
+
+    new_result = dict()
     for key in result.keys():
-        result[key] = [path for path in result[key] if not re.search(ignore_pattern, path)]
+        new_result[key] = [path for path in result[key] if not re.search(ignore_pattern, path)]
+
+    print_line_break = False
+    for key in result.keys():
+        for p in result[key]:
+            if p not in new_result[key]:
+                print_line_break = True
+                print('path ignored by pattern: ' + path)
+
+    if print_line_break:
+        print()
+
+    result = new_result
             
     # === handle merge, -m handled here ===
     merge = get_option(args, '-m')
@@ -465,13 +483,23 @@ def promopt_user_accept_recurse_warning(args):
     else:
         return True
 
-def promopt_user_accept_apply(src_paths:[[str]], dest_paths:[[str]]):
+def all_path_count(paths:[[str]]):
     count = 0
     for path_list in paths:
         count = count + len(path_list)
 
-    user = input('will apply {0} renames, enter YES to continue, or any other to exit:')
-    return user == 'YES':
+    return count
+    
+def promopt_user_accept_apply(src_paths:[[str]], dest_paths:[[str]]):
+    count = 0
+    for path_list in dest_paths:
+        count = count + len(path_list)
+
+    if count <= 0:
+        return True
+        
+    user = input('will apply {0} renames, enter YES to continue, or any other to exit:'.format(count))
+    return user == 'YES'
 
 ##################################################
 
@@ -512,23 +540,23 @@ def print_mode_end(mode:str):
     print('=== END MODE {0} ==='.format(mode.upper()))
     
 def print_dry_run_start(args):
-    dry_run = should_dry_run(args):
+    dry_run = should_dry_run(args)
     if dry_run:
-        print('///// DRY RUN /////')
+        print('///// DRY RUN /////\n')
     return dry_run
 
 def print_dry_run_end(args):
-    dry_run = should_dry_run(args):
+    dry_run = should_dry_run(args)
     if dry_run:
-        print('///// END DRY RUN /////')
+        print('///// END DRY RUN /////\n')
     return dry_run
 
 def print_start(args):
     print_dry_run_start(args)
 
 def print_end(args):
-    print('done.')
-    print_dry_run_end(args):
+    print('done.\n')
+    print_dry_run_end(args)
         
 
 ############################################    
@@ -682,38 +710,41 @@ def rere():
     parsed_args = parse_args()
 
     print_start(parsed_args[0])
-    
-    if not promopt_user_accept_recurse_warning(parsed_args[0]):
+
+    if len(parsed_args[1]) <= 0:
+        print('no mode specified, run *rere :help* to see helps.')
+    elif not promopt_user_accept_recurse_warning(parsed_args[0]):
         print('user exit.')
     else:
         src_path_lists = parse_path(parsed_args[0])
         dest_path_lists = copy.deepcopy(src_path_lists)
+        print(parsed_args)
         for mode, args in parsed_args[1]:
             mode_inst = modes.get(mode)
             if mode_inst:
-                dest_path_lists = mode_inst.run_mode(dest_path_lists, inst)
+                dest_path_lists = mode_inst.run_mode(dest_path_lists, args)
             else:
                 print('unknown mode: {0}, skipped.\nuse *rere help* to see mode and options.'.format(mode))
 
-
-        if not promopt_user_accept_apply(src_path_lists, dest_path_lists):
+        if all_path_count(dest_path_lists) <= 0:
+            print('path list is empty, no changes will be applied.')
+        elif not promopt_user_accept_apply(src_path_lists, dest_path_lists):
             print('user exit.')
+        elif should_dry_run(parsed_args):
+            print('dry run...')
         else:
-            if should_dry_run(parsed_args):
-                print('dry run...')
+            print('not dry run, apply changes to real file system.')
+            print('applying...')
+            try: 
+                for src_paths, dest_paths in zip(src_path_lists, dest_path_lists):
+                    for src_path, dest_path in zip(src_paths, dest_paths):
+                        os.rename(src_path, dest_path)
+            except:
+                print('error while applying rename:\n')
+                traceback.print_exc()
+                return 
             else:
-                print('not dry run, apply changes to real file system.')
-                print('applying...')
-                try: 
-                    for src_paths, dest_paths in zip(src_path_lists, dest_path_lists):
-                        for src_path, dest_path in zip(src_paths, dest_paths):
-                            os.rename(src_path, dest_path)
-                except:
-                    print('error while applying rename.\n')
-                    traceback.print_exc()
-                    return 
-                else:
-                    print('apply completed.')
+                print('apply completed.')
             
     print_end(parsed_args[1])
                 
