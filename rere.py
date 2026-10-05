@@ -11,6 +11,7 @@ from mode_suffix import m_suffix
 from mode_repairext import m_repairext
 from mode_md5 import m_md5
 from mode_replace import m_replace
+from mode_align import m_align
 
 # fill global options 
 global_options = option_container({
@@ -91,6 +92,7 @@ modes = mode_container([
     m_repairext(),
     m_md5(),
     m_replace(),
+    m_align(),
 ])
 
 m_help_inst.modes = weakref.proxy(modes)
