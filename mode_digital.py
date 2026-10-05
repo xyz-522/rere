@@ -86,7 +86,7 @@ class m_digital(mode):
             'n': 0, '0': 0,
             'match-only': 1, '1': 1,
             'path-only': 2, '2': 2,
-            'path-and-match': 3, '3': 3,
+            'path-and-match': 3, 'match-and-path': 3, '3': 3,
             'match-only-overall': 4, '4': 4,
         }
         increment_mode = increment_aliases.get(increment_value, 2)
