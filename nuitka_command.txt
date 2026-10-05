@@ -1,0 +1,5 @@
+Run these commands from the directory containing rere.py:
+
+python -m pip install nuitka
+python -m pip install -r requirements.txt
+python -m nuitka --onefile --output-filename=rere.exe rere.py
