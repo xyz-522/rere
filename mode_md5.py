@@ -44,7 +44,7 @@ class m_md5(mode):
                    '''), 
         ]))
 
-    def run_mode_internal(self, paths:[[str]], args:{str:[str]}):
+    def run_mode_internal(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
         import hashlib
         import os.path as p
         import re
@@ -81,9 +81,9 @@ class m_md5(mode):
             raise ValueError('invalid -ins regular expression: {0}'.format(error)) from error
 
         result = []
-        for path_group in paths:
+        for src_path_group, processed_path_group in zip(src_paths, processed_paths):
             result_group = []
-            for path in path_group:
+            for src_path, path in zip(src_path_group, processed_path_group):
                 dirname = p.dirname(path)
                 basename = p.basename(path)
                 if keep_ext:
@@ -92,7 +92,7 @@ class m_md5(mode):
                     name, ext = basename, ''
 
                 digest = hashlib.md5()
-                with open(path, 'rb') as file:
+                with open(src_path, 'rb') as file:
                     for chunk in iter(lambda: file.read(1024 * 1024), b''):
                         digest.update(chunk)
                 md5_value = digest.hexdigest()

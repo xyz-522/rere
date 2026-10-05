@@ -346,7 +346,7 @@ def rere():
         for mode, args in parsed_args[1]:
             mode_inst = modes.get(mode)
             if mode_inst:
-                dest_path_lists = mode_inst.run_mode(dest_path_lists, args)
+                dest_path_lists = mode_inst.run_mode(src_path_lists, dest_path_lists, args)
             else:
                 print('unknown mode: {0}, skipped.\nuse *rere help* to see mode and options.'.format(mode))
 

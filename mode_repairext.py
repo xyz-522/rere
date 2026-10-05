@@ -33,7 +33,7 @@ class m_repairext(mode):
                    '''),
         ]))
 
-    def run_mode_internal(self, paths:[[str]], args:{str:[str]}):
+    def run_mode_internal(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
         import os.path as p
         import filetype
 
@@ -53,9 +53,9 @@ class m_repairext(mode):
             default_ext = default_ext.upper()
 
         result = []
-        for path_group in paths:
+        for src_path_group, processed_path_group in zip(src_paths, processed_paths):
             result_group = []
-            for path in path_group:
+            for src_path, path in zip(src_path_group, processed_path_group):
                 dirname = p.dirname(path)
                 basename = p.basename(path)
                 name, ext = p.splitext(basename)
@@ -63,7 +63,7 @@ class m_repairext(mode):
                 if ignore_existing and ext:
                     dest = path
                 else:
-                    guess = filetype.guess(path)
+                    guess = filetype.guess(src_path)
                     new_ext = guess.extension if guess else default_ext
                     if uppercase:
                         new_ext = new_ext.upper()

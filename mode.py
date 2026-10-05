@@ -35,15 +35,15 @@ class mode():
     def print_mode_end(self):
         print('=== END MODE {0} ===\n'.format(self.mode.upper()))
 
-    def run_mode(self, paths:[[str]], args:{str:[str]}):
+    def run_mode(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
         self.print_mode_start(args)
-        result = self.run_mode_internal(paths, args)
+        result = self.run_mode_internal(src_paths, processed_paths, args)
         self.print_mode_end()
         
         return result
 
-    def run_mode_internal(self, paths:[[str]], args:{str:[str]}):
-        return paths
+    def run_mode_internal(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
+        return processed_paths
 
 class mode_container():
     def __init__(self, modes:[mode]):
@@ -61,12 +61,12 @@ class mode_container():
     def get(self, m):
         return self.modes.get(m)
 
-    def try_run_mode(self, m:str, paths:[[str]], args:{str:[str]}, on_mode_not_found=None):
+    def try_run_mode(self, m:str, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}, on_mode_not_found=None):
         inst = self.get(m)
         if inst:
-            return inst.run_mode(paths, args)
+            return inst.run_mode(src_paths, processed_paths, args)
         elif on_mode_not_found:
-            return on_mode_not_found(paths, args)
+            return on_mode_not_found(src_paths, processed_paths, args)
         
         
         

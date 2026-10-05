@@ -21,7 +21,7 @@ class m_title(mode):
                    ''')
         ]))
 
-    def run_mode_internal(self, paths:[[str]], args:{str:[str]}):
+    def run_mode_internal(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
         import os.path as p
 
         keep_ext = args['-k'] if '-k' in args else []
@@ -45,7 +45,7 @@ class m_title(mode):
             return dest
         
         result = []
-        for l in paths:
+        for l in processed_paths:
             result.append([process_path(p) for p in l])
 
         return result 

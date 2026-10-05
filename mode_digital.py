@@ -62,7 +62,7 @@ class m_digital(mode):
                    '''), 
         ]))
 
-    def run_mode_internal(self, paths:[[str]], args:{str:[str]}):
+    def run_mode_internal(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
         import os.path as p
         import re
 
@@ -111,7 +111,7 @@ class m_digital(mode):
 
         global_match_digital = start_digital
         result = []
-        for path_group in paths:
+        for path_group in processed_paths:
             path_digital = start_digital
             result_group = []
             for path in path_group:

@@ -25,7 +25,7 @@ class m_suffix(mode):
                    '''),
         ]))
 
-    def run_mode_internal(self, paths:[[str]], args:{str:[str]}):
+    def run_mode_internal(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
         import os.path as p
 
         def option_value(name, default):
@@ -41,7 +41,7 @@ class m_suffix(mode):
         print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
 
         result = []
-        for path_group in paths:
+        for path_group in processed_paths:
             result_group = []
             for path in path_group:
                 dirname = p.dirname(path)
