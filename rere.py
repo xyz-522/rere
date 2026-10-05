@@ -252,39 +252,7 @@ mode_description = {
     'digital': 'add or replace digital sequence in file names',
 }
 
-##############################################
-
-def get_option_list():
-    return option_list
-
-def get_option_desc(opt:str)->str:
-    if opt in option_descriptions:
-        return option_descriptions[opt]
-    else:
-        return ''
-
-def get_option_namespace(opt:str)->str:
-    if opt in option_namespace:
-        return option_namespace[opt]
-    else:
-        return ''
-    
-def get_option_default(opt:str)->str:
-    if opt in option_defaults:
-        return option_defaults[opt]
-    else:
-        return ''
-
-def get_mode_list():
-    return mode_list
-
-def get_mode_desc(mode:str)->str:
-    if mode in mode_list:
-        return mode_description[mode]
-    else:
-        return ''
-
-############################################
+###############################################
 
 def parse_args()->({str:[str]}, [(str, {str:[str]})]):
     '''return a tuple, '''
@@ -315,12 +283,8 @@ def parse_args()->({str:[str]}, [(str, {str:[str]})]):
     return (global_args, list_of_mode_with_args)
 
 def get_option(args, opt:str):
+    '''if option not exist in args, return a empty list'''
     return args[opt] if opt in args else []
-    
-# def get_option_with_default(args, opt:str):
-#     result = get_option(args, opt)
-#     result = result if result else [get_option_default(opt)]
-#     return result
 
 def parse_path(args):
     '''parse paths from the given args, respect -p -r -m -i and -s options'''
@@ -332,7 +296,7 @@ def parse_path(args):
 
     # === append and filter results, -p and -r handled here ===
     recursive = get_option(args, '-r')
-    recursive = recursive[-1] if recursive else get_option_default('-r')
+    recursive = recursive[-1] if recursive else global_options.get_default('-r')
 
     print_line_break = False
     def append_result(path:str):
@@ -392,7 +356,7 @@ def parse_path(args):
             
     # === handle merge, -m handled here ===
     merge = get_option(args, '-m')
-    merge = merge[-1] if merge else get_option_default('-m')
+    merge = merge[-1] if merge else global_options.get_default('-m')
 
     merged = merge == '1'
     
@@ -441,17 +405,7 @@ def parse_path(args):
 
 def should_dry_run(args):
     opt = get_option(args, '-d')
-    opt = opt[-1] if opt else get_option_default('-d')
-    return opt != '0'
-
-def should_keep_ext(args):
-    opt = get_option(args, '-k')
-    opt = opt[-1] if opt else get_option_default('-k')
-    return opt != '0'
-
-def should_output(args):
-    opt = get_option(args, '-o')
-    opt = opt[-1] if opt else get_option_default('-o')
+    opt = opt[-1] if opt else global_options.get_default('-d')
     return opt != '0'
 
 def should_show_recurse_warning(args):
@@ -468,7 +422,7 @@ def should_show_recurse_warning(args):
             break
 
     recursive = get_option(args, '-r')
-    recursive = recursive[-1] if recursive else get_option_default('-r')
+    recursive = recursive[-1] if recursive else global_options.get_default('-r')
     has_recurse_option = recursive != 0
 
     return has_dir_in_path and has_recurse_option
@@ -561,21 +515,21 @@ def print_end(args):
 
 ############################################    
     
-def m_help(args, path_lists:[[str]]):
-    print_mode_info('help', [], args)
+# def m_help(args, path_lists:[[str]]):
+#     print_mode_info('help', [], args)
     
-    print('useage: rere <mode> [options]')
-    print('if mode not accept an option, that option will be ignored')
-    print()
-    print('Modes:\n')
-    for mode in get_mode_list():
-        print(mode + ': ' + get_mode_desc(mode))
-    print()
-    print('Options:\n')
-    for opt in get_option_list():
-        print(opt + ': ' + get_option_namespace(opt) + ', default is ' + '"' + get_option_default(opt) + '"\n' + get_option_desc(opt))
+#     print('useage: rere <mode> [options]')
+#     print('if mode not accept an option, that option will be ignored')
+#     print()
+#     print('Modes:\n')
+#     for mode in get_mode_list():
+#         print(mode + ': ' + get_mode_desc(mode))
+#     print()
+#     print('Options:\n')
+#     for opt in get_option_list():
+#         print(opt + ': ' + get_option_namespace(opt) + ', default is ' + '"' + get_option_default(opt) + '"\n' + get_option_desc(opt))
 
-    print_mode_end('help')
+#     print_mode_end('help')
         
 def m_title(args, path_lists:[[str]]):
     print_mode_info('title', ['-k', '-o'], args)
@@ -718,7 +672,7 @@ def rere():
     else:
         src_path_lists = parse_path(parsed_args[0])
         dest_path_lists = copy.deepcopy(src_path_lists)
-        print(parsed_args)
+        
         for mode, args in parsed_args[1]:
             mode_inst = modes.get(mode)
             if mode_inst:
