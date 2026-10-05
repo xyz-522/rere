@@ -10,5 +10,11 @@ test/
 .env
 
 __pycache__
+
 .vscode
 .VSCodeCounter
+
+rere.build
+rere.dist
+rere.onefile-build
+rere.exe
