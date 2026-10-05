@@ -298,6 +298,7 @@ def promopt_user_accept_apply(src_paths:[[str]], dest_paths:[[str]]):
     
 def print_dry_run_start(args):
     dry_run = should_dry_run(args)
+    print()
     if dry_run:
         print('///// DRY RUN /////\n')
     return dry_run
