@@ -29,7 +29,9 @@ class m_repairext(mode):
             option('-d', '',
                    '''
                    the default extension to use when the file type cannot be guessed.
-                   A leading dot is optional.
+                   a leading dot is optional.
+
+                   if the file type cannot be guessed and this option is not set, the original extension will be kept.
                    '''),
         ]))
 
