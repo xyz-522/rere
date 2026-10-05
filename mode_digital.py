@@ -137,7 +137,7 @@ class m_digital(mode):
                         return match.group(0)
 
                     matched_text = match.group(0)
-                    digital = str(match_digital)
+                    digital = str(global_match_digital if increment_mode == 4 else match_digital)
                     if insert_position == 0:
                         replacement = digital
                     elif insert_position == 1:
