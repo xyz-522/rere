@@ -1,9 +1,13 @@
-from optiondef import optiondef, optiondef_container
-from modedef import modedef, modedef_container
-import modeimpl
+import weakref
 
-global_options = optiondef_container({
-    optiondef('-p', '',
+from option import *
+from mode import *
+
+from mode_help import m_help
+
+# fill global options 
+global_options = option_container({
+    option('-p', '',
               '''
               the path to modify.
               any non-exist path will be ignored. 
@@ -12,14 +16,14 @@ global_options = optiondef_container({
               or
               -p path/to/file.jpg path/to/dir
               '''),
-    optiondef('-r', '2',
+    option('-r', '2',
               '''
               can be 0, 1, or 2.
               0: if path is a dir, only rename the dir itself, won't recurse into subpaths
               1: if path is a dir, will recurse into child paths of this dir, but not into grandchild paths
               2: if path is a dir, will recurse into all child paths of this dir
               '''),
-    optiondef('-m', '0',
+    option('-m', '0',
               '''
               merge differt path. can be 0 or 1.
               0: do not merge different paths
@@ -47,18 +51,18 @@ global_options = optiondef_container({
               b/1.ext
               b/2.ext
               '''),
-    optiondef('-i', r'(?!)',
+    option('-i', r'(?!)',
               '''
               ignore pattern, regex.
               ignore the paths that match the pattern
               '''),
-    optiondef('-s', '0',
+    option('-s', '0',
               '''
               sort method, can be 0 or 1.
               0: sort ascending
               1: sort descending
               '''),
-    optiondef('-d', '1',
+    option('-d', '1',
               '''
               can be 0 or 1.
               0: apply the modifactions to real file system
@@ -69,9 +73,16 @@ global_options = optiondef_container({
               '''),
 })
 
-modes = modedef_container({
-    modeimpl.m_help(), 
-})
+# build modes list
+
+m_help_inst = m_help(global_options, mode_container([]))
+
+modes = mode_container([
+    m_help_inst, 
+])
+
+m_help_inst.modes = weakref.proxy(modes)
+
 
 option_list = [
     '-p', '-r', '-m', '-i', '-s', '-d', # global options 
@@ -275,21 +286,36 @@ def get_mode_desc(mode:str)->str:
 
 ############################################
 
-def parse_args()->{str:[str]}:
+def parse_args()->({str:[str]}, [(str, {str:[str]})]):
+    '''return a tuple, '''
+    '''the first element is the global options, and the second is a list of (mode, options) tuple.'''
+    
     import sys
     if len(sys.argv) < 2:
-        return {}
+        return (dict(), list())
 
-    result = {'mode':[]}
-    current_opt = 'mode'
-    for token in sys.argv[1:]:
-        if token.startswith('-'):
-            result[token] = result[token] if token in result else []
-            current_opt = token
+    global_args = {'':[]}
+    list_of_mode_with_args = list()
+    
+    current_args = global_args
+    current_opt = ''
+
+    def handle_token(t:str):
+        if t.startswith('-'):
+            current_args[t] = current_args[t] if t in current_args else []
+            current_opt = t
+        elif t.startswith(':'):
+            new_args = {'':[]}
+            list_of_mode_with_args.append((t, new_args))
+            current_args = new_args
+            current_opt = ''
         else:
-            result[current_opt].append(token)
+            current_args[current_opt].append(t)
+            
+    for token in sys.argv[1:]:
+        handle_token(t)
 
-    return result
+    return (global_args, list_of_mode_with_args)
 
 def get_option(args, opt:str):
     return args[opt] if opt in args else []
@@ -431,13 +457,21 @@ def should_show_recurse_warning(args):
 
 def promopt_user_accept_recurse_warning(args):
     if (should_show_recurse_warning(args)):
-        user = input('!!! You will process directory recursively, enter YES to continue, or any other to exit')
+        user = input('!!! You will process directory recursively, enter YES to continue, or any other to exit:')
         if user == 'YES':
             return True
         else:
             return False
     else:
         return True
+
+def promopt_user_accept_apply(src_paths:[[str]], dest_paths:[[str]]):
+    count = 0
+    for path_list in paths:
+        count = count + len(path_list)
+
+    user = input('will apply {0} renames, enter YES to continue, or any other to exit:')
+    return user == 'YES':
 
 ##################################################
 
@@ -477,9 +511,25 @@ def print_mode_info(mode:str, accept_opt:[str], args):
 def print_mode_end(mode:str):
     print('=== END MODE {0} ==='.format(mode.upper()))
     
-def print_dry_run_info(args):
-    if should_dry_run(args):
+def print_dry_run_start(args):
+    dry_run = should_dry_run(args):
+    if dry_run:
         print('///// DRY RUN /////')
+    return dry_run
+
+def print_dry_run_end(args):
+    dry_run = should_dry_run(args):
+    if dry_run:
+        print('///// END DRY RUN /////')
+    return dry_run
+
+def print_start(args):
+    print_dry_run_start(args)
+
+def print_end(args):
+    print('done.')
+    print_dry_run_end(args):
+        
 
 ############################################    
     
@@ -631,40 +681,41 @@ def rere():
     
     parsed_args = parse_args()
 
-    print_dry_run_info(parsed_args)
+    print_start(parsed_args[0])
     
-    if not promopt_user_accept_recurse_warning(parsed_args):
+    if not promopt_user_accept_recurse_warning(parsed_args[0]):
         print('user exit.')
-    elif 'mode' not in parsed_args or not parsed_args['mode']:
-        print('no mode specified, exit.\nuse *rere help* to see mode and options.')
     else:
-        src_path_lists = parse_path(parsed_args)
+        src_path_lists = parse_path(parsed_args[0])
         dest_path_lists = copy.deepcopy(src_path_lists)
-        for mode in parsed_args['mode']:
-            if mode == 'help':
-                m_help(parsed_args, dest_path_lists)
-            elif mode == 'title':
-                m_title(parsed_args, dest_path_lists)
-            elif mode == 'digital':
-                m_digital(parsed_args, dest_path_lists)
+        for mode, args in parsed_args[1]:
+            mode_inst = modes.get(mode)
+            if mode_inst:
+                dest_path_lists = mode_inst.run_mode(dest_path_lists, inst)
             else:
                 print('unknown mode: {0}, skipped.\nuse *rere help* to see mode and options.'.format(mode))
 
-        if should_dry_run(parsed_args):
-            print('done.')
+
+        if not promopt_user_accept_apply(src_path_lists, dest_path_lists):
+            print('user exit.')
         else:
-            print('not dry run, apply changes to real file system.')
-            print('applying...')
-            try: 
-                for src_paths, dest_paths in zip(src_path_lists, dest_path_lists):
-                    for src_path, dest_path in zip(src_paths, dest_paths):
-                        os.rename(src_path, dest_path)
-            except:
-                print('error while applying rename.\n')
-                traceback.print_exc()
-                return 
+            if should_dry_run(parsed_args):
+                print('dry run...')
             else:
-                print('apply completed.')
+                print('not dry run, apply changes to real file system.')
+                print('applying...')
+                try: 
+                    for src_paths, dest_paths in zip(src_path_lists, dest_path_lists):
+                        for src_path, dest_path in zip(src_paths, dest_paths):
+                            os.rename(src_path, dest_path)
+                except:
+                    print('error while applying rename.\n')
+                    traceback.print_exc()
+                    return 
+                else:
+                    print('apply completed.')
+            
+    print_end(parsed_args[1])
                 
 rere()
 
