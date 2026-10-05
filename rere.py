@@ -15,45 +15,44 @@ from mode_align import m_align
 from mode_tag import m_tag
 from mode_untag import m_untag
 
-# fill global options 
+# define global options
 global_options = option_container({
     option('-p', '',
               '''
-              the path to modify.
-              any non-exist path will be ignored. 
-              can be specified multiple times, like
+              paths to modify.
+              paths that do not exist will be ignored.
+              this option can be specified multiple times, for example:
               -p path/to/file.jpg -p path/to/dir
-              or
+              or:
               -p path/to/file.jpg path/to/dir
               '''),
     option('-r', 'all',
               '''
-              "n" or "0": if path is a dir, only rename the dir itself, won't recurse into subpaths
-              "once" or "1": if path is a dir, will recurse into child paths of this dir, but not into grandchild paths
-              "all" or "2": if path is a dir, will recurse into all child paths of this dir
+              "n" or "0": rename a directory only; do not process its contents
+              "once" or "1": process immediate children of a directory, but not deeper descendants
+              "all" or "2": recursively process all descendants of a directory
               '''),
     option('-m', 'n',
               '''
-              whether to merge different paths.
-              "n" or "0": do not merge different paths
-              "y" or "1": merge different paths
+              whether to merge paths from different directories.
+              "n" or "0": keep paths grouped by directory
+              "y" or "1": merge paths into a single group
 
-              for example you have follow paths:
+              for example, given these paths:
               a/file1.ext 
               a/file2.ext
               b/file3.ext
               b/file4.ext
               b/file5.ext
-              and apply the digital rename to these paths,
+              applying :digital with merging enabled produces:
   
-              if paths is merged, you have:
               a/0.ext
               a/1.ext
               b/2.ext
               b/3.ext
               b/4.ext
   
-              else you have:
+              with merging disabled, it produces:
               a/0.ext
               a/1.ext
               b/0.ext
@@ -62,26 +61,26 @@ global_options = option_container({
               '''),
     option('-i', r'(?!)',
               '''
-              ignore pattern, regex.
-              ignore the paths that match the pattern
+              regular expression for paths to ignore.
+              matching paths will be skipped.
               '''),
     option('-s', 'asc',
               '''
-              sort method.
+              sort order.
               "asc" or "0": sort ascending
               "desc" or "1": sort descending
               '''),
     option('-d', 'y',
               '''
-              "n" or "0": apply the modifications to the real file system
-              "y" or "1": print the result only, do not make any real modifications
+              "n" or "0": apply changes to the file system
+              "y" or "1": show the results without changing any files
 
-              note dry-run just skip the applying, so it still can be different result when run on real file system.
-              such as some error may occured during renaming, but the dry-run skip the step to modify real file, so may not trigger this error.
+              note: a dry run skips filesystem changes, so its results may differ from an actual run.
+              for example, an error that occurs during renaming may not be detected during a dry run.
               '''),
 })
 
-# build modes list
+# define available modes
 
 m_help_inst = m_help(global_options, mode_container([]))
 
@@ -136,8 +135,8 @@ def get_option(args, opt:str):
     return args[opt] if opt in args else []
 
 def parse_path(args):
-    '''parse paths from the given args, respect -p -r -m -i and -s options'''
-    '''non-exist path and repetive path will be ignore and filter out'''
+    '''parse paths from the given arguments using -p, -r, -m, -i, and -s'''
+    '''ignore paths that do not exist or appear more than once'''
     import os.path as p
     import os
     
@@ -157,7 +156,7 @@ def parse_path(args):
         else:
             nonlocal print_line_break
             print_line_break = True
-            print('!!! path not exist, ignored: ' + path)
+            print('!!! path does not exist; ignoring: ' + path)
 
     if recursive in ('n', '0'):
         for path in get_option(args, '-p'):
@@ -198,7 +197,7 @@ def parse_path(args):
         for p in result[key]:
             if p not in new_result[key]:
                 print_line_break = True
-                print('path ignored by pattern: ' + path)
+                print('ignoring path that matches the pattern: ' + path)
 
     if print_line_break:
         print()
@@ -284,7 +283,7 @@ def should_show_recurse_warning(args):
 
 def promopt_user_accept_recurse_warning(args):
     if (should_show_recurse_warning(args)):
-        user = input('!!! you will process directory recursively, enter YES to continue, or any other to exit:')
+        user = input('!!! directories will be processed recursively. enter YES to continue, or anything else to exit: ')
         if user == 'YES':
             return True
         else:
@@ -307,7 +306,8 @@ def promopt_user_accept_apply(src_paths:[[str]], dest_paths:[[str]]):
     if count <= 0:
         return True
         
-    user = input('will apply {0} renames, enter YES to continue, or any other to exit:'.format(count))
+    rename_word = 'rename' if count == 1 else 'renames'
+    user = input('this will apply {0} {1}. enter YES to continue, or anything else to exit: '.format(count, rename_word))
     return user == 'YES'
 
 ##################################################
@@ -344,9 +344,9 @@ def rere():
     print_start(parsed_args[0])
 
     if len(parsed_args[1]) <= 0:
-        print('no mode specified, run *rere :help* to see helps.')
+        print('no mode specified. run "rere :help" to see the available modes and options.')
     elif not promopt_user_accept_recurse_warning(parsed_args[0]):
-        print('user exit.')
+        print('exiting at the user\'s request.')
     else:
         src_path_lists = parse_path(parsed_args[0])
         dest_path_lists = copy.deepcopy(src_path_lists)
@@ -356,27 +356,26 @@ def rere():
             if mode_inst:
                 dest_path_lists = mode_inst.run_mode(src_path_lists, dest_path_lists, args)
             else:
-                print('unknown mode: {0}, skipped.\nuse *rere help* to see mode and options.'.format(mode))
+                print('unknown mode: {0}; skipping it.\nrun "rere :help" to see the available modes and options.'.format(mode))
 
         if all_path_count(dest_path_lists) <= 0:
-            print('path list is empty, no changes will be applied.')
+            print('the path list is empty; no changes will be applied.')
         elif not promopt_user_accept_apply(src_path_lists, dest_path_lists):
-            print('user exit.')
+            print('exiting at the user\'s request.')
         elif should_dry_run(parsed_args):
-            print('dry run...')
+            print('dry run; no changes were applied.')
         else:
-            print('not dry run, apply changes to real file system.')
-            print('applying...')
+            print('applying changes to the file system...')
             try: 
                 for src_paths, dest_paths in zip(src_path_lists, dest_path_lists):
                     for src_path, dest_path in zip(src_paths, dest_paths):
                         os.rename(src_path, dest_path)
             except:
-                print('error while applying rename:\n')
+                print('an error occurred while applying the renames:\n')
                 traceback.print_exc()
                 return 
             else:
-                print('apply completed.')
+                print('all changes were applied successfully.')
             
     print_end(parsed_args[1])
                 

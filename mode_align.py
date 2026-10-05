@@ -8,25 +8,25 @@ class m_align(mode):
             option('-len', '-1',
                    '''
                    target basename length.
-                   a negative value uses the longest name length in each path group.
-                   zero is a valid target length.
+                   a negative value uses the longest name in each path group.
+                   zero is a valid length.
                    '''),
             option('-k', 'y',
                    '''
-                   should keep the extension unchanged?
+                   should the extension remain unchanged?
 
-                   "n" or "0": include the extension when aligning
-                   "y" or "1": align the name and keep the extension unchanged
+                   "n" or "0": include the extension in the alignment
+                   "y" or "1": align the name and leave the extension unchanged
                    '''),
             option('-ch', '0',
                    '''
-                   the single character used to pad basenames.
+                   single character used to pad basenames.
                    '''),
             option('-ins', '^',
                    '''
-                   a regular expression locating where to insert padding.
-                   By default, matches the start of the basename.
-                   Only the first match is used.
+                   regular expression that locates where to insert padding.
+                   by default, it matches the start of the basename.
+                   only the first match is used.
                    '''),
             option('-ins-p', 'front',
                    '''
@@ -60,12 +60,12 @@ class m_align(mode):
         try:
             target_length = int(option_value('-len', '0'))
         except (TypeError, ValueError) as error:
-            raise ValueError('-len must be an integer') from error
+            raise ValueError('-len must be an integer.') from error
         keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
 
         padding_char = str(option_value('-ch', '0'))
         if len(padding_char) != 1:
-            raise ValueError('-ch must be exactly one character')
+            raise ValueError('-ch must be exactly one character.')
 
         insert_value = str(option_value('-ins-p', 'front')).lower()
         insert_aliases = {
@@ -79,7 +79,7 @@ class m_align(mode):
         try:
             pattern = re.compile(option_value('-ins', '^'))
         except re.error as error:
-            raise ValueError('invalid -ins regular expression: {0}'.format(error)) from error
+            raise ValueError('invalid regular expression for -ins: {0}'.format(error)) from error
 
         result = []
         for path_group in processed_paths:

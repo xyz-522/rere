@@ -4,26 +4,26 @@ from mode import *
 
 class m_replace(mode):
     def __init__(self):
-        super().__init__(':replace', 'replace a substring in basename', option_container([
+        super().__init__(':replace', 'replace text in the basename', option_container([
             option('-k', 'y',
                    '''
-                   should keep the extension of basename?
+                   should the extension remain unchanged?
 
-                   "n" or "0": apply the replacement to the extension
-                   "y" or "1": keep the extension unchanged
+                   "n" or "0": apply the replacement to the extension too
+                   "y" or "1": leave the extension unchanged
                    '''),
             option('-old', '',
                    '''
-                   a regular expression matching the text to replace.
+                   regular expression that matches the text to replace.
                    '''),
             option('-new', '',
                    '''
-                   the replacement text.
+                   text to use as the replacement. regular-expression group references are supported.
                    '''),
             option('-c', '-1',
                    '''
-                   the maximum number of replacements per path.
-                   positive values set a limit, zero makes no replacements, and negative values replace all matches.
+                   maximum number of replacements per path.
+                   positive values set a limit, zero disables replacement, and negative values replace all matches.
                    '''),
             option('-o', 'n',
                    '''
@@ -52,12 +52,12 @@ class m_replace(mode):
         try:
             pattern = re.compile(pattern_value)
         except re.error as error:
-            raise ValueError('invalid -old regular expression: {0}'.format(error)) from error
+            raise ValueError('invalid regular expression for -old: {0}'.format(error)) from error
 
         try:
             match_limit = int(option_value('-c', '-1'))
         except (TypeError, ValueError) as error:
-            raise ValueError('-c must be an integer') from error
+            raise ValueError('-c must be an integer.') from error
 
         print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
 

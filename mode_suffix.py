@@ -4,13 +4,13 @@ from mode import *
 
 class m_suffix(mode):
     def __init__(self):
-        super().__init__(':suffix', 'add suffix to basename', option_container([
+        super().__init__(':suffix', 'add a suffix to the basename', option_container([
             option('-k', 'y',
                    '''
-                   should keep the extension of basename?
+                   should the extension remain unchanged?
 
                    "n" or "0": append the suffix after the extension
-                   "y" or "1": keep the extension unchanged
+                   "y" or "1": leave the extension unchanged
                    '''),
             option('-o', 'n',
                    '''
@@ -21,7 +21,7 @@ class m_suffix(mode):
                    '''),
             option('-suf', '',
                    '''
-                   the suffix to append.
+                   suffix to add to the basename.
                    '''),
         ]))
 

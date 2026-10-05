@@ -7,20 +7,20 @@ class m_untag(mode):
         super().__init__(':untag', 'remove tags from basenames', option_container([
             option('-t', '',
                    '''
-                   tags to remove. Multiple values are accepted.
-                   Empty tags are allowed.
+                   tags to remove. multiple values are accepted.
+                   empty tags are allowed.
                    '''),
             option('-ssep', '__',
                    '''
-                   separator between the basename and its tag section.
+                   separator between the basename and the tag section.
                    '''),
             option('-tsep', '_',
                    '''
-                   separator between tags.
+                   separator between individual tags.
                    '''),
             option('-ic', 'n',
                    '''
-                   should tag matching ignore case?
+                   should tag matching be case-insensitive?
 
                    "n" or "0": match case-sensitively
                    "y" or "1": match case-insensitively
@@ -49,7 +49,7 @@ class m_untag(mode):
         section_separator = str(option_value('-ssep', '__'))
         tag_separator = str(option_value('-tsep', '_'))
         if not section_separator or not tag_separator:
-            raise ValueError('tag section and tag separators must not be empty')
+            raise ValueError('the tag-section and tag separators must not be empty.')
         ignore_case = str(option_value('-ic', 'n')).lower() in ('y', '1')
         print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
 

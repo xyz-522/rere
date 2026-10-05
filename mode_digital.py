@@ -4,13 +4,13 @@ import weakref
 
 class m_digital(mode):
     def __init__(self):
-        super().__init__(':digital', 'insert digital into basename', option_container([
+        super().__init__(':digital', 'insert a number into the basename', option_container([
             option('-k', 'y',
                    '''
-                   should keep the extension of basename?
+                   should the extension remain unchanged?
 
-                   "n" or "0": apply the digital operation to the extension
-                   "y" or "1": keep the extension unchanged
+                   "n" or "0": apply the operation to the extension too
+                   "y" or "1": leave the extension unchanged
                    '''),
             option('-o', 'n',
                    '''
@@ -21,44 +21,43 @@ class m_digital(mode):
                    '''),
             option('-sn', '0',
                    '''
-                   a int number.
-                   the start number when auto increment. 
+                   an integer used as the starting number for automatic increments.
                    '''),
             option('-inc', 'path-only',
                    '''
-                   increase method of the digital. 
-                   the digital can increase per path or regx match, see below.
+                   how the number increases.
+                   numbers can increase per path or per regex match:
 
-                   "n" or "0": use -sn as path and match digital, no increase.
-                   "match-only" or "1": use -sn as path digital, then increase per match based on path digital.
-                   "path-only" or "2": increase the digital per path, and use the path digital as match digital.
-                   "path-and-match" or "3": increase the digital per path, then increase per match based on path digital.
-                   "match-only-overall" or "4": ignore path digital, increase the digital per match over all paths.
+                   "n" or "0": use -sn for every path and match; do not increment.
+                   "match-only" or "1": start each path at -sn and increment for each match.
+                   "path-only" or "2": increment for each path and use that number for every match.
+                   "path-and-match" or "3": increment for each path and for each match within that path.
+                   "match-only-overall" or "4": ignore path groups and increment across all matches.
                    '''), 
             option('-inc-ps', '1',
                    '''
-                   increase step per path.
+                   increment step for each path.
                    '''), 
             option('-inc-ms', '1',
                    '''
-                   increase step per match.
+                   increment step for each match.
                    '''), 
             option('-ins', r'^[\s\S]*$',
                    '''
-                   a regular expression matching the text to replace or insert around.
+                   regular expression that matches the text to replace or insert around.
                    '''), 
             option('-ins-p', 'replace',
                    '''
-                   where to insert the digital.
+                   where to insert the number.
 
                    "replace" or "0": replace the match specified by -ins.
-                   "front" or "1": insert the digital before the match specified by -ins.
-                   "back" or "2": insert the digital after the match specified by -ins.
+                   "front" or "1": insert the number before the match specified by -ins.
+                   "back" or "2": insert the number after the match specified by -ins.
                    '''), 
             option('-ins-c', '-1',
                    '''
-                   the max count to insert for every path.
-                   a int number, negative or invalid value means insert to all matches.
+                   maximum number of insertions per path.
+                   a negative or invalid value means all matches will be processed.
                    '''), 
         ]))
 
@@ -107,7 +106,7 @@ class m_digital(mode):
         try:
             pattern = re.compile(option_value('-ins', '1'))
         except re.error as error:
-            raise ValueError('invalid -ins regular expression: {0}'.format(error)) from error
+            raise ValueError('invalid regular expression for -ins: {0}'.format(error)) from error
 
         global_match_digital = start_digital
         result = []

@@ -7,16 +7,16 @@ class m_tag(mode):
         super().__init__(':tag', 'add tags to basenames', option_container([
             option('-t', '',
                    '''
-                   tags to add. Multiple values are accepted.
-                   Empty tags are allowed.
+                   tags to add. multiple values are accepted.
+                   empty tags are allowed.
                    '''),
             option('-ssep', '__',
                    '''
-                   separator between the basename and its tag section.
+                   separator between the basename and the tag section.
                    '''),
             option('-tsep', '_',
                    '''
-                   separator between tags.
+                   separator between individual tags.
                    '''),
             option('-o', 'n',
                    '''
@@ -42,7 +42,7 @@ class m_tag(mode):
         section_separator = str(option_value('-ssep', '__'))
         tag_separator = str(option_value('-tsep', '_'))
         if not section_separator or not tag_separator:
-            raise ValueError('tag section and tag separators must not be empty')
+            raise ValueError('the tag-section and tag separators must not be empty.')
         print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
 
         result = []

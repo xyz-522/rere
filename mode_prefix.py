@@ -14,7 +14,7 @@ class m_prefix(mode):
                    '''),
             option('-pre', '',
                    '''
-                   the prefix to insert.
+                   prefix to add to the basename.
                    '''),
         ]))
 

@@ -4,13 +4,13 @@ import weakref
 
 class m_title(mode):
     def __init__(self):
-        super().__init__(':title', 'transform basename into title format', option_container([
+        super().__init__(':title', 'convert the basename to title case', option_container([
             option('-k', 'y',
                    '''
-                   should keep the extension of basename?
+                   should the extension remain unchanged?
 
-                   "n" or "0": apply the title format on extension
-                   "y" or "1": keep extension unchanged on apply the title format 
+                   "n" or "0": convert the extension to title case too
+                   "y" or "1": leave the extension unchanged
                    '''),
             option('-o', 'n',
                    '''

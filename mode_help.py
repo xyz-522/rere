@@ -9,9 +9,9 @@ class m_help(mode):
         self.modes = modes
 
     def run_mode_internal(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
-        print('useage: rere [GLOBAL OPTIONS] [MODE] [MODE OPTIONS]')
-        print('if path not exist, it will be ignored.')
-        print('if mode not accept an option, that option will be ignored.')
+        print('usage: rere [global options] [mode] [mode options]')
+        print('paths that do not exist will be ignored.')
+        print('options not supported by a mode will be ignored.')
         print()
 
         # global options 
@@ -21,7 +21,7 @@ class m_help(mode):
         else:
             print(self.global_options)
 
-        print('modes:\n')
+        print('available modes:\n')
 
         print(self.modes)
 

@@ -3,13 +3,13 @@ from mode import *
 
 class m_md5(mode):
     def __init__(self):
-        super().__init__(':md5', 'insert md5 value into basename', option_container([
+        super().__init__(':md5', 'insert the md5 hash into the basename', option_container([
             option('-k', 'y',
                    '''
-                   should keep the extension of basename?
+                   should the extension remain unchanged?
 
-                   "n" or "0": apply the md5 operation to the extension
-                   "y" or "1": keep extension unchanged
+                   "n" or "0": apply the operation to the extension too
+                   "y" or "1": leave the extension unchanged
                    '''),
             option('-o', 'n',
                    '''
@@ -20,27 +20,27 @@ class m_md5(mode):
                    '''),
             option('-u', 'n', 
                    '''
-                   use upper case as md5 value?
+                   should the md5 hash use uppercase letters?
 
-                   "n" or "0": use lower case as md5 value               
-                   "y" or "1": use upper case as md5 value
+                   "n" or "0": use lowercase letters
+                   "y" or "1": use uppercase letters
                     '''), 
             option('-ins', r'^[\s\S]*$',
                    '''
-                   a regular expression matching the text to replace or insert around.
+                   regular expression that matches the text to replace or insert around.
                    '''), 
             option('-ins-p', 'replace',
                    '''
-                   where to insert the md5 value.
+                   where to insert the md5 hash.
 
                    "replace" or "0": replace the match specified by -ins.
-                   "front" or "1": insert the md5 value before the match specified by -ins.
-                   "back" or "2": insert the md5 value after the match specified by -ins.
+                   "front" or "1": insert the hash before the match specified by -ins.
+                   "back" or "2": insert the hash after the match specified by -ins.
                    '''), 
             option('-ins-c', '-1',
                    '''
-                   the max count to insert for every path.
-                   a int number, negative or invalid value means insert to all matches.
+                   maximum number of insertions per path.
+                   a negative or invalid value means all matches will be processed.
                    '''), 
         ]))
 
@@ -78,7 +78,7 @@ class m_md5(mode):
         try:
             pattern = re.compile(option_value('-ins', r'^[\s\S]*$'))
         except re.error as error:
-            raise ValueError('invalid -ins regular expression: {0}'.format(error)) from error
+            raise ValueError('invalid regular expression for -ins: {0}'.format(error)) from error
 
         result = []
         for src_path_group, processed_path_group in zip(src_paths, processed_paths):

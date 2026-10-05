@@ -7,16 +7,16 @@ class m_repairext(mode):
         super().__init__(':repairext', 'repair file extensions from file contents', option_container([
             option('-u', 'n',
                    '''
-                   should use an uppercase extension?
+                   should the extension use uppercase letters?
 
-                   "n" or "0": use a lowercase extension
-                   "y" or "1": use an uppercase extension
+                   "n" or "0": use lowercase letters
+                   "y" or "1": use uppercase letters
                    '''),
             option('-ie', 'y',
                    '''
-                   should skip files that already have an extension?
+                   should files that already have an extension be skipped?
 
-                   "n" or "0": repair the extension even if one exists
+                   "n" or "0": repair the extension even if one is present
                    "y" or "1": skip files that already have an extension
                    '''),
             option('-o', 'n',
@@ -28,10 +28,10 @@ class m_repairext(mode):
                    '''),
             option('-d', '',
                    '''
-                   the default extension to use when the file type cannot be guessed.
-                   a leading dot is optional.
+                   default extension to use when the file type cannot be identified.
+                   the leading dot is optional.
 
-                   if the file type cannot be guessed and this option is not set, the original extension will be kept.
+                   if the file type cannot be identified and this option is not set, the original extension will be kept.
                    '''),
         ]))
 
