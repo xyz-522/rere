@@ -362,7 +362,7 @@ def rere():
             print('the path list is empty; no changes will be applied.')
         elif not promopt_user_accept_apply(src_path_lists, dest_path_lists):
             print('exiting at the user\'s request.')
-        elif should_dry_run(parsed_args):
+        elif should_dry_run(parsed_args[0]):
             print('dry run; no changes were applied.')
         else:
             print('applying changes to the file system...')
@@ -377,7 +377,7 @@ def rere():
             else:
                 print('all changes were applied successfully.')
             
-    print_end(parsed_args[1])
+    print_end(parsed_args[0])
                 
 rere()
 
