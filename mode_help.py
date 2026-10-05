@@ -13,6 +13,7 @@ class m_help(mode):
         print('paths that do not exist will be ignored.')
         print('options not supported by a mode will be ignored.')
         print()
+        print()
 
         # global options 
         print('global options:\n')
@@ -21,8 +22,9 @@ class m_help(mode):
         else:
             print(self.global_options)
 
-        print('available modes:\n')
+        print()
 
+        print('available modes:\n')
         print(self.modes)
 
         return processed_paths

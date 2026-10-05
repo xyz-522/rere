@@ -7,7 +7,7 @@ class mode():
         self.options = options
 
     def __str__(self):
-        return '"' + self.mode + '" mode: ' + self.desc + '\n\n' + (str(self.options) if self.options.options else 'this mode has no options.\n')
+        return '"' + self.mode + '" mode: ' + self.desc + '\n\n' + (str(self.options) if self.options.options else '        this mode has no options.\n')
 
     def print_mode_start(self, args):
         print('=== MODE {0} ==='.format(self.mode.upper()))
@@ -51,12 +51,9 @@ class mode_container():
 
     def __str__(self):
         if not self.modes:
-            return 'no modes.\n'
+            return 'no modes.'
         
-        result = ''
-        for m in self.modes.values():
-            result = result + str(m)
-        return result 
+        return '\n\n'.join([str(m) for m in self.modes.values()])
 
     def get(self, m):
         return self.modes.get(m)

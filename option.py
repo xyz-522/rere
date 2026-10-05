@@ -5,7 +5,7 @@ class option():
         self.desc = desc
 
     def __str__(self):
-        return self.op + ': default value is "' + self.default + '"\n' + self.desc
+        return '        ' + self.op + ': default value is "' + self.default + '"\n' + self.desc
 
 class option_container():
     def __init__(self, options:[option]):
@@ -13,14 +13,9 @@ class option_container():
 
     def __str__(self):
         if not self.options:
-            return 'no options.\n'
+            return 'no options.'
         
-        result = ''
-        for o in self.options.values():
-            result = result + str(o) + '\n'
-
-        result = result.rstrip() + "\n"
-        return result 
+        return '\n'.join([str(o) for o in self.options.values()])
 
     def get(self, op:str)->option:
         return self.options.get(op)
