@@ -270,7 +270,7 @@ def should_show_recurse_warning(args):
     
     paths = get_option(args, '-p')
     for path in paths:
-        if p.isdir(path) and os.exists(path):
+        if p.isdir(path) and p.exists(path):
             has_dir_in_path = True
             break
 
