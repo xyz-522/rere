@@ -14,6 +14,7 @@ from mode_replace import m_replace
 from mode_align import m_align
 from mode_tag import m_tag
 from mode_untag import m_untag
+from mode_check import m_check
 
 # define global options
 global_options = option_container({
@@ -96,6 +97,7 @@ modes = mode_container([
     m_align(),
     m_tag(),
     m_untag(),
+    m_check(),
 ])
 
 m_help_inst.modes = weakref.proxy(modes)
