@@ -18,10 +18,10 @@ class option_container():
         return '\n'.join([str(o) for o in self.options.values()])
 
     def get(self, op:str)->option:
-        return self.options.get(op)
+        return self.options.get(op.lower())
 
     def get_default(self, op:str)->str:
-        return self.options.get(op).default
+        return self.get(op).default
 
     def get_desc(self, op:str)->str:
-        return self.options.get(op).desc        
+        return self.get(op).desc

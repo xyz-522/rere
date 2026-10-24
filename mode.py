@@ -36,6 +36,10 @@ class mode():
         print('=== END MODE {0} ===\n'.format(self.mode.upper()))
 
     def run_mode(self, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}):
+        normalized_args = {}
+        for opt, values in args.items():
+            normalized_args.setdefault(opt.lower(), []).extend(values)
+        args = normalized_args
         self.print_mode_start(args)
         result = self.run_mode_internal(src_paths, processed_paths, args)
         self.print_mode_end()
@@ -56,7 +60,7 @@ class mode_container():
         return '\n\n'.join([str(m) for m in self.modes.values()])
 
     def get(self, m):
-        return self.modes.get(m)
+        return self.modes.get(m.lower())
 
     def try_run_mode(self, m:str, src_paths:[[str]], processed_paths:[[str]], args:{str:[str]}, on_mode_not_found=None):
         inst = self.get(m)

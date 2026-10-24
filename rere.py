@@ -120,11 +120,12 @@ def parse_args()->({str:[str]}, [(str, {str:[str]})]):
 
     for token in sys.argv[1:]:
         if token.startswith('-'):
-            current_args[token] = current_args[token] if token in current_args else []
-            current_opt = token
+            option = token.lower()
+            current_args[option] = current_args[option] if option in current_args else []
+            current_opt = option
         elif token.startswith(':'):
             new_args = {'':[]}
-            list_of_mode_with_args.append((token, new_args))
+            list_of_mode_with_args.append((token.lower(), new_args))
             current_args = new_args
             current_opt = ''
         else:
@@ -134,7 +135,7 @@ def parse_args()->({str:[str]}, [(str, {str:[str]})]):
 
 def get_option(args, opt:str):
     '''if option not exist in args, return a empty list'''
-    return args[opt] if opt in args else []
+    return args.get(opt.lower(), [])
 
 def parse_path(args):
     '''parse paths from the given arguments using -p, -r, -m, -i, and -s'''
