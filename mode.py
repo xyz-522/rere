@@ -51,7 +51,7 @@ class mode():
 
 class mode_container():
     def __init__(self, modes:[mode]):
-        self.modes = { m.mode:m for m in modes }
+        self.modes = { m.mode.lower():m for m in modes }
 
     def __str__(self):
         if not self.modes:

@@ -9,7 +9,7 @@ class option():
 
 class option_container():
     def __init__(self, options:[option]):
-        self.options = { o.op:o for o in options }
+        self.options = { o.op.lower():o for o in options }
 
     def __str__(self):
         if not self.options:

@@ -13,6 +13,7 @@ class m_help(mode):
         print('paths that do not exist will be ignored.')
         print('options not supported by a mode will be ignored.')
         print('mode names, option names, and enumerated option values are case-insensitive.')
+        print('use lowercase when defining mode names and option names.')
         print('confirmation prompts require the exact uppercase YES.')
         print()
         print()
