@@ -36,8 +36,8 @@ global_options = option_container({
     option('-m', 'n',
               '''
               whether to merge paths from different directories.
-              "n" or "0": keep paths grouped by directory
-              "y" or "1": merge paths into a single group
+              "n", "f", or "0": keep paths grouped by directory
+              "y", "t", or "1": merge paths into a single group
 
               for example, given these paths:
               a/file1.ext 
@@ -73,8 +73,8 @@ global_options = option_container({
               '''),
     option('-d', 'y',
               '''
-              "n" or "0": apply changes to the file system
-              "y" or "1": show the results without changing any files
+              "n", "f", or "0": apply changes to the file system
+              "y", "t", or "1": show the results without changing any files
 
               note: a dry run skips filesystem changes, so its results may differ from an actual run.
               for example, an error that occurs during renaming may not be detected during a dry run.
@@ -211,7 +211,7 @@ def parse_path(args):
     merge = merge[-1] if merge else global_options.get_default('-m')
     merge = merge.lower()
 
-    merged = merge in ('y', '1')
+    merged = merge in ('y', 't', '1')
     
     merged_result = []
     if merged:
@@ -261,7 +261,7 @@ def should_dry_run(args):
     opt = get_option(args, '-d')
     opt = opt[-1] if opt else global_options.get_default('-d')
     opt = opt.lower()
-    return opt not in ('n', '0')
+    return opt not in ('n', 'f', '0')
 
 def should_show_recurse_warning(args):
     import os
