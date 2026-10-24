@@ -5,6 +5,13 @@ from mode import *
 class m_untag(mode):
     def __init__(self):
         super().__init__(':untag', 'remove tags from basenames', option_container([
+            option('-k', 'y',
+                   '''
+                   should the extension remain unchanged?
+
+                   "n" or "0": include the extension when matching tags
+                   "y" or "1": leave the extension unchanged
+                   '''),
             option('-t', '',
                    '''
                    tags to remove. multiple values are accepted.
@@ -46,6 +53,7 @@ class m_untag(mode):
             return default
 
         tags_to_remove = args.get('-t', [])
+        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
         section_separator = str(option_value('-ssep', '__'))
         tag_separator = str(option_value('-tsep', '_'))
         if not section_separator or not tag_separator:
@@ -59,7 +67,10 @@ class m_untag(mode):
             for path in path_group:
                 dirname = p.dirname(path)
                 basename = p.basename(path)
-                name, ext = p.splitext(basename)
+                if keep_ext:
+                    name, ext = p.splitext(basename)
+                else:
+                    name, ext = basename, ''
                 base_name, separator, tag_section = name.partition(section_separator)
 
                 if not separator:

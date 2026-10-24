@@ -5,6 +5,13 @@ from mode import *
 class m_tag(mode):
     def __init__(self):
         super().__init__(':tag', 'add tags to basenames', option_container([
+            option('-k', 'y',
+                   '''
+                   should the extension remain unchanged?
+
+                   "n" or "0": include the extension when processing tags
+                   "y" or "1": leave the extension unchanged
+                   '''),
             option('-t', '',
                    '''
                    tags to add. multiple values are accepted.
@@ -39,6 +46,7 @@ class m_tag(mode):
             return default
 
         tags_to_add = args.get('-t', [])
+        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
         section_separator = str(option_value('-ssep', '__'))
         tag_separator = str(option_value('-tsep', '_'))
         if not section_separator or not tag_separator:
@@ -51,7 +59,10 @@ class m_tag(mode):
             for path in path_group:
                 dirname = p.dirname(path)
                 basename = p.basename(path)
-                name, ext = p.splitext(basename)
+                if keep_ext:
+                    name, ext = p.splitext(basename)
+                else:
+                    name, ext = basename, ''
 
                 base_name, separator, tag_section = name.partition(section_separator)
                 tags = tag_section.split(tag_separator) if separator else []
