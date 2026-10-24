@@ -50,8 +50,6 @@ Global options must appear **before the first mode**.
 | `-s` | `asc` | Sort order: `asc` or `desc`. |
 | `-m` | `n` | `y` merges paths from different directories into one group; `n` keeps them grouped by directory. This affects modes that number or align names. |
 
-> **Note:** `-r once` currently has a path-resolution issue. Use `-r all` or pass individual files instead.
-
 ### Available modes
 
 Modes run from left to right. A mode's options belong to that mode; put global options before the first mode.

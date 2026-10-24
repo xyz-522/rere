@@ -170,7 +170,7 @@ def parse_path(args):
                 append_result(path)
             else:
                 for sub in os.listdir(path):
-                    append_result(p.join(p.dirname(path), sub))
+                    append_result(p.join(path, sub))
 
     # elif recursive in ('all', '2'):
     else: 

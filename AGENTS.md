@@ -16,7 +16,7 @@
 - Every token starting with `-` is parsed as an option name, so negative option values cannot be passed (`-sn -5` parses `-5` as an option).
 - Repeatable options accumulate values (`-p`, `-t`); for most others the last value wins.
 - Both interactive prompts require the exact uppercase `YES`: the recursive-directory warning and the apply confirmation. Pipe it for non-interactive runs, otherwise `input()` raises `EOFError`.
-- `-r n` renames the directory itself; `-r all` (default) expands a directory to its files only; `-r once` is currently buggy (it resolves children against the parent directory) — use `-r all` or pass files explicitly.
+- `-r n` renames the directory itself; `-r all` (default) expands a directory to its files only; `-r once` processes the directory's immediate children without descending into nested directories.
 - `:repairext` defines its own `-d` (fallback extension), separate from the global `-d` (dry run); placement decides which is meant.
 - Multiple modes chain left to right; path discovery happens once before all modes run.
 - There is no collision detection. Modes may produce duplicate destinations, and `os.rename` runs only at the end, so dry runs cannot reveal collisions or rename failures.
