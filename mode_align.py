@@ -15,8 +15,8 @@ class m_align(mode):
                    '''
                    should the extension remain unchanged?
 
-                   "n" or "0": include the extension in the alignment
-                   "y" or "1": align the name and leave the extension unchanged
+                   "n", "f", or "0": include the extension in the alignment
+                   "y", "t", or "1": align the name and leave the extension unchanged
                    '''),
             option('-ch', '0',
                    '''
@@ -40,8 +40,8 @@ class m_align(mode):
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    '''),
         ]))
 
@@ -61,7 +61,7 @@ class m_align(mode):
             target_length = int(option_value('-len', '0'))
         except (TypeError, ValueError) as error:
             raise ValueError('-len must be an integer.') from error
-        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
+        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0', 'f')
 
         padding_char = str(option_value('-ch', '0'))
         if len(padding_char) != 1:
@@ -74,7 +74,7 @@ class m_align(mode):
             'back': 2, '2': 2,
         }
         insert_position = insert_aliases.get(insert_value, 1)
-        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
+        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1', 't')
 
         try:
             pattern = re.compile(option_value('-ins', '^'))

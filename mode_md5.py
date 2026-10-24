@@ -8,22 +8,22 @@ class m_md5(mode):
                    '''
                    should the extension remain unchanged?
 
-                   "n" or "0": apply the operation to the extension too
-                   "y" or "1": leave the extension unchanged
+                   "n", "f", or "0": apply the operation to the extension too
+                   "y", "t", or "1": leave the extension unchanged
                    '''),
             option('-o', 'n',
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    '''),
             option('-u', 'n', 
                    '''
                    should the md5 hash use uppercase letters?
 
-                   "n" or "0": use lowercase letters
-                   "y" or "1": use uppercase letters
+                   "n", "f", or "0": use lowercase letters
+                   "y", "t", or "1": use uppercase letters
                     '''), 
             option('-ins', r'^[\s\S]*$',
                    '''
@@ -63,9 +63,9 @@ class m_md5(mode):
             except (TypeError, ValueError):
                 return default
 
-        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
-        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
-        uppercase = str(option_value('-u', 'n')).lower() in ('y', '1')
+        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0', 'f')
+        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1', 't')
+        uppercase = str(option_value('-u', 'n')).lower() in ('y', '1', 't')
         insert_value = str(option_value('-ins-p', 'replace')).lower()
         insert_aliases = {
             'replace': 0, '0': 0,

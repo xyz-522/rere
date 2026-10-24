@@ -9,8 +9,8 @@ class m_untag(mode):
                    '''
                    should the extension remain unchanged?
 
-                   "n" or "0": include the extension when matching tags
-                   "y" or "1": leave the extension unchanged
+                   "n", "f", or "0": include the extension when matching tags
+                   "y", "t", or "1": leave the extension unchanged
                    '''),
             option('-t', '',
                    '''
@@ -29,15 +29,15 @@ class m_untag(mode):
                    '''
                    should tag matching be case-insensitive?
 
-                   "n" or "0": match case-sensitively
-                   "y" or "1": match case-insensitively
+                   "n", "f", or "0": match case-sensitively
+                   "y", "t", or "1": match case-insensitively
                    '''),
             option('-o', 'n',
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    '''),
         ]))
 
@@ -53,13 +53,13 @@ class m_untag(mode):
             return default
 
         tags_to_remove = args.get('-t', [])
-        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
+        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0', 'f')
         section_separator = str(option_value('-ssep', '__'))
         tag_separator = str(option_value('-tsep', '_'))
         if not section_separator or not tag_separator:
             raise ValueError('the tag-section and tag separators must not be empty.')
-        ignore_case = str(option_value('-ic', 'n')).lower() in ('y', '1')
-        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
+        ignore_case = str(option_value('-ic', 'n')).lower() in ('y', '1', 't')
+        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1', 't')
 
         result = []
         for path_group in processed_paths:

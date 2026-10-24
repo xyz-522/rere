@@ -9,8 +9,8 @@ class m_prefix(mode):
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    '''),
             option('-pre', '',
                    '''
@@ -30,7 +30,7 @@ class m_prefix(mode):
             return default
 
         prefix = str(option_value('-pre', ''))
-        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
+        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1', 't')
 
         result = []
         for path_group in processed_paths:

@@ -9,15 +9,15 @@ class m_digital(mode):
                    '''
                    should the extension remain unchanged?
 
-                   "n" or "0": apply the operation to the extension too
-                   "y" or "1": leave the extension unchanged
+                   "n", "f", or "0": apply the operation to the extension too
+                   "y", "t", or "1": leave the extension unchanged
                    '''),
             option('-o', 'n',
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    '''),
             option('-sn', '0',
                    '''
@@ -100,8 +100,8 @@ class m_digital(mode):
         }
         insert_position = insert_aliases.get(insert_value, 0)
         match_limit = int_option('-ins-c', -1)
-        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
-        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
+        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0', 'f')
+        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1', 't')
 
         try:
             pattern = re.compile(option_value('-ins', '1'))

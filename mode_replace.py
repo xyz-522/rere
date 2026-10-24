@@ -9,8 +9,8 @@ class m_replace(mode):
                    '''
                    should the extension remain unchanged?
 
-                   "n" or "0": apply the replacement to the extension too
-                   "y" or "1": leave the extension unchanged
+                   "n", "f", or "0": apply the replacement to the extension too
+                   "y", "t", or "1": leave the extension unchanged
                    '''),
             option('-old', '',
                    '''
@@ -29,8 +29,8 @@ class m_replace(mode):
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    '''),
         ]))
 
@@ -46,7 +46,7 @@ class m_replace(mode):
                 return self.options.get_default(name)
             return default
 
-        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
+        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0', 'f')
         pattern_value = str(option_value('-old', ''))
         new = str(option_value('-new', ''))
         try:
@@ -59,7 +59,7 @@ class m_replace(mode):
         except (TypeError, ValueError) as error:
             raise ValueError('-c must be an integer.') from error
 
-        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
+        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1', 't')
 
         result = []
         for path_group in processed_paths:

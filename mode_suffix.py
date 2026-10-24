@@ -9,15 +9,15 @@ class m_suffix(mode):
                    '''
                    should the extension remain unchanged?
 
-                   "n" or "0": append the suffix after the extension
-                   "y" or "1": leave the extension unchanged
+                   "n", "f", or "0": append the suffix after the extension
+                   "y", "t", or "1": leave the extension unchanged
                    '''),
             option('-o', 'n',
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    '''),
             option('-suf', '',
                    '''
@@ -37,8 +37,8 @@ class m_suffix(mode):
             return default
 
         suffix = str(option_value('-suf', ''))
-        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0')
-        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
+        keep_ext = str(option_value('-k', 'y')).lower() not in ('n', '0', 'f')
+        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1', 't')
 
         result = []
         for path_group in processed_paths:

@@ -9,22 +9,22 @@ class m_repairext(mode):
                    '''
                    should the extension use uppercase letters?
 
-                   "n" or "0": use lowercase letters
-                   "y" or "1": use uppercase letters
+                   "n", "f", or "0": use lowercase letters
+                   "y", "t", or "1": use uppercase letters
                    '''),
             option('-ie', 'y',
                    '''
                    should files that already have an extension be skipped?
 
-                   "n" or "0": repair the extension even if one is present
-                   "y" or "1": skip files that already have an extension
+                   "n", "f", or "0": repair the extension even if one is present
+                   "y", "t", or "1": skip files that already have an extension
                    '''),
             option('-o', 'n',
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    '''),
             option('-d', '',
                    '''
@@ -47,9 +47,9 @@ class m_repairext(mode):
                 return self.options.get_default(name)
             return default
 
-        uppercase = str(option_value('-u', 'n')).lower() in ('y', '1')
-        ignore_existing = str(option_value('-ie', 'y')).lower() not in ('n', '0')
-        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1')
+        uppercase = str(option_value('-u', 'n')).lower() in ('y', '1', 't')
+        ignore_existing = str(option_value('-ie', 'y')).lower() not in ('n', '0', 'f')
+        print_to_screen = str(option_value('-o', 'n')).lower() in ('y', '1', 't')
         default_ext = str(option_value('-d', '')).strip().lstrip('.')
         if uppercase:
             default_ext = default_ext.upper()

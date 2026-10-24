@@ -9,15 +9,15 @@ class m_title(mode):
                    '''
                    should the extension remain unchanged?
 
-                   "n" or "0": convert the extension to title case too
-                   "y" or "1": leave the extension unchanged
+                   "n", "f", or "0": convert the extension to title case too
+                   "y", "t", or "1": leave the extension unchanged
                    '''),
             option('-o', 'n',
                    '''
                    print the process result?
 
-                   "n" or "0": not print
-                   "y" or "1": print the process result
+                   "n", "f", or "0": not print
+                   "y", "t", or "1": print the process result
                    ''')
         ]))
 
@@ -26,11 +26,11 @@ class m_title(mode):
 
         keep_ext = args['-k'] if '-k' in args else []
         keep_ext = keep_ext[-1] if keep_ext else self.options.get_default('-k')
-        keep_ext = (keep_ext != 'n' and keep_ext != '0')
+        keep_ext = keep_ext.lower() not in ('n', '0', 'f')
         
         print_to_screen = args['-o'] if '-o' in args else []
         print_to_screen = print_to_screen[-1] if print_to_screen else self.options.get_default('-o')
-        print_to_screen = print_to_screen == 'y' or print_to_screen == '1'
+        print_to_screen = print_to_screen.lower() in ('y', '1', 't')
 
         def process_path(path:str):
             dirname = p.dirname(path)
