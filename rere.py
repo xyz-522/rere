@@ -29,7 +29,7 @@ global_options = option_container({
               '''),
     option('-r', 'all',
               '''
-              "n" or "0": rename a directory only; do not process its contents
+              "n", "f", or "0": rename a directory only; do not process its contents
               "once" or "1": process immediate children of a directory, but not deeper descendants
               "all" or "2": recursively process all descendants of a directory
               '''),
@@ -161,7 +161,7 @@ def parse_path(args):
             print_line_break = True
             print('!!! path does not exist; ignoring: ' + path)
 
-    if recursive in ('n', '0'):
+    if recursive in ('n', 'f', '0'):
         for path in get_option(args, '-p'):
             append_result(path)
 

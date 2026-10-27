@@ -44,7 +44,7 @@ Global options must appear **before the first mode**.
 | Option | Default | Description |
 | --- | --- | --- |
 | `-p` | — | Paths to process. Repeat it or provide multiple paths after it. Nonexistent paths are ignored. |
-| `-r` | `all` | Directory handling: `all` recursively processes files; `n` processes the directory itself without its contents; `once` processes immediate children. |
+| `-r` | `all` | Directory handling: `all` recursively processes files; `n`, `f`, or `0` processes the directory itself without its contents; `once` processes immediate children. |
 | `-d` | `y` | `y` previews without changing files; `n` applies changes. |
 | `-i` | — | Regular expression for paths to ignore. |
 | `-s` | `asc` | Sort order: `asc` or `desc`. |
